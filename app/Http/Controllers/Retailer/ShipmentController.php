@@ -34,6 +34,7 @@ use App\Libraries\Couriers\Smartr;
 use App\Libraries\Couriers\SafeExpress;
 use App\Models\Shipment;
 use App\Models\PickupAddress;
+use App\Libraries\Channel\Shopify;
 use Exception;
 
 use Illuminate\Http\Request;
@@ -421,8 +422,8 @@ class ShipmentController extends Controller
             $data['cod_amount'] = $b2b->cod_amount ?? 0;
             $data['outlet_id'] = $b2b->outlet_id ?? '';
             $data['apis'] = ApiList::where('retailer_ids', 'all', [$b2b->retailer_id])->whereIn('status', [1, '1'])->orderBy('sort', 'ASC')->get(); //userAccess()
-            if (Auth::user()->role == 'admin')
-                $data['apis'] = ApiList::whereIn('status', [1, '1'])->orderBy('sort', 'ASC')->get();
+            // if (Auth::user()->role == 'admin')
+                // $data['apis'] = ApiList::whereIn('status', [1, '1'])->orderBy('sort', 'ASC')->get();
 
             //changes for api and distance
             /*need to remove than comment form here*/
@@ -1188,7 +1189,10 @@ class ShipmentController extends Controller
                 $staffCms->creditCms($array);
             }
             /*end staff commission functionality*/
-
+            if(!empty($shipment->awb)){
+                $shopify = new Shopify();
+                $shopify->createFullFillment($shipment->_id);
+            }
             return response(['status' => $status, 'msg' => $msg]);
         } catch (Exception $e) {
             return response(['status' => false, 'msg' => $e->getMessage()]);
@@ -1345,6 +1349,11 @@ class ShipmentController extends Controller
             $staffCms->creditCms($array);
         }
         /*end staff commission functionality*/
+
+        if(!empty($shipment->awb)){
+            $shopify = new Shopify();
+            $shopify->createFullFillment($shipment->_id);
+        }
 
         return ['status' => $status, 'msg' => $msg];
     }
@@ -1860,6 +1869,11 @@ class ShipmentController extends Controller
             if (!empty($shipment->source) && $shipment->source == 'api') {
                 $webhook = new Webhook();
                 $webhook->trigger($shipment->_id);
+            }
+
+            if(!empty($shipment->awb)){
+                $shopify = new Shopify();
+                $shopify->createFullFillment($shipment->_id);
             }
 
             return response(['status' => true, 'msg' => 'Awb no fetched successfully!']);

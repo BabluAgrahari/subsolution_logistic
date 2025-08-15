@@ -8,6 +8,8 @@ use App\Models\Franchisee;
 use App\Models\Outlet;
 use App\Models\ApiList;
 use App\Models\User;
+use App\Models\ShipmentChannel;
+use App\Libraries\Channel\Shopify;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -434,5 +436,98 @@ class FranchiseeController extends Controller
             return response(['status' => false, 'msg' => $e->getMessage()]);
         }
     }
+
+
+
+    public function channelList($id)
+    {
+        $franchisee = Franchisee::find($id);
+        $fran_id = $franchisee->user_id;
+        $data['outlets'] = Outlet::where('franchisee_id', $fran_id)->get();
+        $data['record'] = ShipmentChannel::with('outlet')->where('franchisee_id',$id)->paginate(10);
+        $data['id'] = $id;
+        return view('admin.franchisee.channel', $data);
+    }
+
+    public function channelSave(Request $request){
+
+        $outlet = Outlet::find($request->outlet_id);
+        if(empty($outlet)){
+            return response(['status' => false, 'msg' => 'Outlet not found!']);
+        }
+
+        $save = new ShipmentChannel();
+        $save->franchisee_id = $request->franchisee_id;
+        $save->outlet_id = $outlet->_id;
+        $save->retailer_id = $outlet->user_id;
+        $save->outlet_no = $outlet->outlet_no;
+        $save->name = $request->name;
+        $save->credentails = [  
+            'access_token' => $request->access_token,
+            'domain' => $request->domain,
+        ];
+        $save->status = $request->status;
+        if($save->save()){
+            return response(['status' => true, 'msg' => 'Channel Added Successfully!']);
+        }
+
+        return response(['status' => false, 'msg' => 'Channel not Added!']);
+    }
+
+    public function channelEdit($id){
+        $data['record'] = ShipmentChannel::find($id);
+        return response(['status' => true, 'record' => $data['record']]);
+    }
+
+    public function channelUpdate(Request $request, $id){
+
+        $outlet = Outlet::find($request->outlet_id);
+        if(empty($outlet)){
+            return response(['status' => false, 'msg' => 'Outlet not found!']);
+        }
+
+        $save = ShipmentChannel::find($id);
+        $save->name = $request->name;
+        $save->outlet_no = $outlet->outlet_no;
+        $save->outlet_id = $outlet->_id;
+        $save->retailer_id = $outlet->user_id;
+        $save->credentails = [
+            'access_token' => $request->access_token,
+            'domain' => $request->domain,
+        ];
+        $save->status = $request->status;
+        if($save->save()){
+            return response(['status' => true, 'msg' => 'Channel Updated Successfully!']);
+        }
+
+        return response(['status' => false, 'msg' => 'Channel not Updated!']);
+    }
+
+    public function channelDelete($id){
+        $save = ShipmentChannel::find($id);
+        if($save->delete()){
+            return response(['status' => true, 'msg' => 'Channel Deleted Successfully!']);
+        }
+
+        return response(['status' => false, 'msg' => 'Channel not Deleted!']);
+    }
+
+    public function setWebhook($id){
+        $shopify = new Shopify();
+        $res = $shopify->generateWebhook($id);
+
+        if(empty($res['status'])){
+            return response(['status' => false, 'msg' => $res['msg']??'Webhook not Set!']);
+        }
+
+        $channel = ShipmentChannel::find($id);
+        $channel->webhook_id = $res['id']??'';
+        $channel->webhook_address = $res['address']??'';
+        $channel->webhook_response = $res['response']??'';
+        if($channel->save()){
+            return response(['status' => true, 'msg' => 'Webhook Set Successfully!']);
+        }
+
+        return response(['status' => false, 'msg' => 'Webhook not Set!']);
+    }
 }
-_

@@ -21,9 +21,9 @@ class CashFree
     protected $clientSecret = '';
     public function __construct()
     {
-        $this->baseUrl = 'https://api.cashfree.com';
-        $this->clientId = 'CF909877CVAHH3DDS1OS739APF90';
-        $this->clientSecret = 'cfsk_ma_prod_043fdb2e9f975070efb8612296c9582a_9a6f4bb7';
+        $this->baseUrl = env('CASHFREE_BASE_URL');
+        $this->clientId = env('CASHFREE_CLIENT_ID');
+        $this->clientSecret = env('CASHFREE_CLIENT_SECRET');
     }
     public function aadharOtpSend($aadhar_no)
     {

@@ -65,6 +65,10 @@
                                             data-toggle="tooltip" data-placement="bottom"
                                             title="Payment Gatway Integrate"><i class="fa-solid fa-money-bill"></i></a>
 
+                                        <a href="{{ url('admin/franchisee-channel/' . $record->_id) }}" class="text-info"
+                                            data-toggle="tooltip" data-placement="bottom" title="Shopify Channel"><i
+                                                class="fas fa-store"></i></a>
+
                                         <a href="javascript:void(0);" _id="{{ $record->_id }}"
                                             class="assignCourier text-success" data-toggle="tooltip" data-placement="bottom"
                                             title="Assign Courier"><i class="fas fa-swatchbook"></i></a>

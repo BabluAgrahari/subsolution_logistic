@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Outlet;
 use App\Models\PickupAddress;
 use App\Models\Shipment;
+use App\Models\ShipmentChannel;
 use App\Models\User;
 use App\Services\Notifaction;
 use Illuminate\Console\View\Components\Alert;
@@ -19,16 +20,27 @@ use Illuminate\Support\Facades\Log;
 
 class Shopify
 {
+    public $outlet_code;
+    public $access_token;
+    public $domain;
+
+    private function credentials($id)
+    {
+        $channel = ShipmentChannel::find($id);
+        $this->outlet_code = $channel->outlet_no;
+        $this->access_token = $channel->credentails['access_token'];
+        $this->domain = $channel->credentails['domain'];
+    }
+
     public function order(Request $request, $code)
     {
         $outlet = Outlet::where('outlet_no', (int) $code)->whereIn('account_status', [1, '1'])->first();
         if (empty($outlet)) {
-            Log::info('Outlet not found for this Outlet Code -' . $code);
+            Log::info('Outlet not found for this Outlet Code1 -' . $code);
             return false;
         }
 
         Log::info('Shopify Request Code -' . $code, [$request->all()]);
-
         $user = User::where('outlet_id', $outlet->_id)->first();
         $pickup = PickupAddress::where('retailer_id', $user->_id)->first();
 
@@ -94,6 +106,7 @@ class Shopify
         $shipment->parcel_weight = !empty($request->total_weight) ? round($request->total_weight / 1000, 2) : 0.5;
         $shipment->source = 'shopify';
         $shipment->shopify_response = [
+            'order_number' => $request->order_number,
             'id' => $request->id,
         ];
         if (!$shipment->save()) {
@@ -106,14 +119,30 @@ class Shopify
     public function createFullFillment($shipment_id)
     {
         $shipment = Shipment::where('_id', $shipment_id)->first();
-        Log::info('Shopify Order Create', $shipment);
+        if (empty($shipment->source) || $shipment->source != 'shopify' || empty($shipment->source_order_no)) {
+            return false;
+        }
+        if (!empty($shipment->fulfillment_id)) {
+            return false;
+        }
+
+        $outlet_id = $shipment->outlet_id;
+        $channel = ShipmentChannel::where('outlet_id', $outlet_id)->first();
+        if (empty($channel)) {
+            Log::info('Shopify Fulfillment Create Channel not found');
+            return false;
+        }
+       $access_token = $channel->credentails['access_token'];
+       $domain = $channel->credentails['domain'];
+
+        Log::info('Shopify Fullfillment  Create Request', ['shipment_id' => $shipment_id, 'ref_no' => $shipment->ref_no, 'awb' => $shipment->awb]);
 
         $order_id = $shipment->source_order_no;
 
         $fulfillmentOrders = Http::withHeaders([
-            'X-Shopify-Access-Token' => env('SHOPIFY_ACCESS_TOKEN'),
+            'X-Shopify-Access-Token' => $access_token,
         ])
-            ->get('https://' . env('SHOPIFY_SHOP_DOMAIN') . "/admin/api/2025-01/orders/{$order_id}/fulfillment_orders.json")
+            ->get('https://' . $domain . "/admin/api/2025-01/orders/{$order_id}/fulfillment_orders.json")
             ->json();
 
         if (empty($fulfillmentOrders['fulfillment_orders'])) {
@@ -127,9 +156,9 @@ class Shopify
         $trackingUrl = $shipment->tracking_url ?? '';
 
         $fulfillmentResponse = Http::withHeaders([
-            'X-Shopify-Access-Token' => env('SHOPIFY_ACCESS_TOKEN'),
+            'X-Shopify-Access-Token' => $access_token,
             'Content-Type' => 'application/json',
-        ])->post('https://' . env('SHOPIFY_SHOP_DOMAIN') . '/admin/api/2025-01/fulfillments.json', [
+        ])->post('https://' . $domain . '/admin/api/2025-01/fulfillments.json', [
             'fulfillment' => [
                 'message' => $shipment->message,
                 'notify_customer' => true,
@@ -146,6 +175,7 @@ class Shopify
             ]
         ])->json();
 
+        Log::info('Shopify Fulfillment Create Response', [$fulfillmentResponse]);
         if ($fulfillmentResponse['fulfillment']['status'] == 'success' && !empty($fulfillmentResponse['fulfillment']['id'])) {
             $shipment->fulfillment_id = $fulfillmentResponse['fulfillment']['id'];
             if ($shipment->save())
@@ -159,12 +189,21 @@ class Shopify
     public function updateFullFillment($shipment_id)
     {
         $shipment = Shipment::where('_id', $shipment_id)->first();
-        Log::info('Shopify Order Create', $shipment);
+        Log::info('Shopify Fulfillment Update Request', ['shipment_id' => $shipment_id, 'ref_no' => $shipment->ref_no, 'awb' => $shipment->awb]);
+
+        $outlet_id = $shipment->outlet_id;
+        $channel = ShipmentChannel::where('outlet_id', $outlet_id)->first();
+        if (empty($channel)) {
+            Log::info('Shopify Fulfillment Update Channel not found');
+            return false;
+        }
+       $access_token = $channel->credentails['access_token']??'';
+       $domain = $channel->credentails['domain']??'';
 
         $update_fulfillment = Http::withHeaders([
-            'X-Shopify-Access-Token' => env('SHOPIFY_ACCESS_TOKEN'),
+            'X-Shopify-Access-Token' => $access_token,
             'Content-Type' => 'application/json',
-        ])->post('https://' . env('SHOPIFY_SHOP_DOMAIN') . "/admin/api/2025-01/fulfillments/{$shipment->fulfillment_id}/update_tracking.json", [
+        ])->post('https://' . $domain . "/admin/api/2025-01/fulfillments/{$shipment->fulfillment_id}/update_tracking.json", [
             'fulfillment' => [
                 'tracking_info' => [
                     'number' => $shipment->awb,
@@ -175,6 +214,7 @@ class Shopify
             ]
         ])->json();
 
+        Log::info('Shopify Fulfillment Update Response', [$update_fulfillment]);
         if ($update_fulfillment['fulfillment']['status'] == 'success' && !empty($update_fulfillment['fulfillment']['id'])) {
             return ['status' => true, 'message' => 'Fulfillment updated successfully'];
         }
@@ -182,18 +222,47 @@ class Shopify
         return ['status' => false, 'message' => 'Fulfillment not updated'];
     }
 
-    
-    private function generateWebhook()
+    public function generateWebhook($id)
     {
-        Http::withHeaders([
-            'X-Shopify-Access-Token' => env('SHOPIFY_ACCESS_TOKEN'),
+        // return ['status' => true,
+        // 'id'=>'1289626484854',
+        // 'address'=>'https://ship.subsolution.in/api/shopify-order-create/8494',
+        // 'response'=>[],
+        // 'message' => 'Webhook Set Successfully!'];
+       
+        $channel = ShipmentChannel::where('_id', $id)->first();
+        if (empty($channel)) {
+            return ['status' => false, 'message' => 'Channel not found'];
+        }
+        $access_token = $channel->credentails['access_token']??'';
+        $domain = $channel->credentails['domain']??'';
+
+        $code = $this->outlet_code;
+        if (empty($code)) {
+            return ['status' => false, 'message' => 'Code is required'];
+        }
+        $this->domain = $domain; 
+        $address = url('api/shopify-order-create/' . $code);
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $access_token,
             'Content-Type' => 'application/json',
-        ])->post('https://' . env('SHOPIFY_SHOP_DOMAIN') . '/admin/api/2025-01/webhooks.json', [
+        ])->post('https://' . $domain . '/admin/api/2025-01/webhooks.json', [
             'webhook' => [
                 'topic' => 'orders/create',
-                'address' => 'https://yourdomain.com/api/shopify/orders/create',
+                'address' => $address,
                 'format' => 'json'
             ]
         ]);
+        Log::info('Shopify Webhook Generated', [$response->status(), $response->json()]);
+
+        if ($response->status() == 201) {
+            return ['status' => true,
+                'id' => $response->json()['webhook']['id'],
+                'address' => $response->json()['webhook']['address'],
+                'response' => $response->json(),
+                'msg' => 'Webhook Set Successfully!'];
+        } else {
+            return ['status' => false, 'msg' => $response->json()['errors']];
+        }
     }
 }

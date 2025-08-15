@@ -322,6 +322,13 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
   Route::put('franchisee-courier/{id}',           [FranchiseeController::class, 'courierUpdate']);
   Route::get('assign-courier-to-franchisee/{id}', [FranchiseeController::class, 'assignCourier']);
   Route::post('save-assign-courier',              [FranchiseeController::class, 'saveAssignCourier']);
+  Route::get('franchisee-channel/{id}',           [FranchiseeController::class, 'channelList']);
+  Route::post('franchisee-channel',               [FranchiseeController::class, 'channelSave']);
+  Route::get('franchisee-channel/{id}/edit',      [FranchiseeController::class, 'channelEdit']);
+  Route::put('franchisee-channel/{id}',           [FranchiseeController::class, 'channelUpdate']);
+  Route::get('franchisee-channel/{id}/delete',    [FranchiseeController::class, 'channelDelete']);
+  Route::get('franchisee-channel/{id}/set-webhook', [FranchiseeController::class, 'setWebhook']);
+
 
   Route::get('payment-gatway/{id}',       [PaymentGatwayIntegrationController::class, 'index']);
   Route::post('payment-gatway',           [PaymentGatwayIntegrationController::class, 'store']);
