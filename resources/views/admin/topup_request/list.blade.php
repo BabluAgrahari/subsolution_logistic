@@ -8,11 +8,12 @@
 
       <div class="card-header">
         <div class="row">
-          <div class="col-md-10">
+          <div class="col-md-8">
             <h3 class="card-title">Topup List</h3>
           </div>
-          <div class="col-md-2 d-flex">
+          <div class="col-md-4 d-flex">
             <div>
+              <!-- <a href="javascript:void(0);" class="btn btn-sm btn-success" id="create_topup"><i class="fas fa-hand-holding-usd"></i>&nbsp;Request for Topup</a> -->
               @if(!empty($filter))
               <a href="javascript:void(0);" class="btn btn-sm btn-success " id="filter-btn"><i class="far fa-times-circle"></i>&nbsp;Close</a>
               @else
@@ -29,19 +30,26 @@
           <form action="{{ url('admin/topup-list') }}">
             <div class="form-row">
 
-              <div class="form-group col-md-2">
-                <label>Start Data</label>
-                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['start_date']) ? $filter['start_date'] : '' ?>" name="start_date" />
-              </div>
-
-              <div class="form-group col-md-2">
-                <label>End Data</label>
-                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['end_date']) ? $filter['end_date'] : '' ?>" name="end_date" id="end-date" />
+              <div class="col-md-2">
+                <label>Date Range</label>
+                <input type="text" class="form-control form-control-sm" value="<?= !empty($filter['date_range']) ? $filter['date_range'] : '' ?>" name="date_range" id="daterange-btn" />
               </div>
 
               <div class="form-group col-md-2">
                 <label>Transaction Id</label>
                 <input type="text" class="form-control form-control-sm" placeholder="Transaction ID" value="<?= !empty($filter['transaction_id']) ? $filter['transaction_id'] : '' ?>" name="transaction_id" id="transaction_id" />
+              </div>
+
+
+
+              <div class="form-group col-md-2">
+                <label>Payment Mode</label>
+                <select class="form-control-sm form-control" name="payment_mode">
+                  <option value="" {{ (!empty($filter['payment_mode']) && $filter['payment_mode'] == 'all')?"selected":""}}>All</option>
+                  @foreach($paymentMode as $payment)
+                  <option value="{{$payment->payment_mode}}" {{ (!empty($filter['payment_mode']) && $filter['payment_mode'] == $payment->payment_mode)?"selected":""}}>{{ ucwords(str_replace('_',' ',$payment->payment_mode))}}</option>
+                  @endforeach
+                </select>
               </div>
 
               <div class="form-group col-md-2">
@@ -51,7 +59,6 @@
                   @foreach($outlets as $outlet)
                   <option value="{{$outlet->_id}}" {{ (!empty($filter['outlet_id']) && $filter['outlet_id'] == $outlet->_id)?"selected":""}}>{{ ucwords($outlet->outlet_name)}}</option>
                   @endforeach
-
                 </select>
               </div>
 
@@ -65,13 +72,30 @@
       </div>
 
       <!-- /.card-header -->
+      @if (session('success'))
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      @endif
+
+      @if (session('error'))
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      @endif
       <div class="card-body table-responsive pl-2 pr-2">
         <table id="table" class="table table-hover text-nowrap table-sm">
           <thead>
             <tr>
               <th>Sr No.</th>
               <th>Outlet</th>
-              <th>Transaction Id</th>
+              <th>Txn Id</th>
               <th>Channel</th>
               <th>Amount</th>
               <th>Payment Mode</th>
@@ -88,11 +112,11 @@
             @foreach($topup_request as $key=>$topup)
             <?php
             if ($topup->status == 'success') {
-              $status = 'Approved';
+              $status = '<span class="badge bg-success">Approved</span>';
             } else if ($topup->status == 'rejected') {
-              $status = 'Rejected';
+              $status = '<span class="badge bg-danger">Rejected</span>';
             } else {
-              $status = 'Pending';
+              $status = '<span class="badge bg-warning">Pending</span>';
             }
 
             ?>
@@ -103,15 +127,20 @@
               <td>{{ (!empty($topup->payment_channel))?ucwords($topup->payment_channel):'-' }}</td>
 
               <td>{!! mSign($topup->amount) !!}</td>
-              <td>{{ ucwords(str_replace('_', " ", $topup->payment_mode)) }}</td>
+              <td>{{ ucwords(str_replace('_', " ", $topup->payment_mode)) }}
+                <br>
+                <small> {!! !empty($topup->api_response['bank_ref_no'])?'<b>Bank Ref-</b>'.$topup->api_response['bank_ref_no']:'' !!}</small>
+              </td>
               <td>{{ date('d M Y h:i:s A', $topup->payment_date) }}</td>
               <td id="status-{{ $topup->id }}">
-                {{ $status }}
+                {!! $status !!}
               </td>
               <td>
                 <a href="javascript:void(0);" class="text-success view-topup-request" topup_id="{{ $topup->id }}" data-toggle="tooltip" data-placement="bottom" title="View Details"><i class="fas fa-eye"></i></i></a>&nbsp;
                 @if(empty($topup->admin_action) && $topup->admin_action == 0 )
+                @if (Auth::user()->isSupperAdmin() || Auth::user()->isAdmin())
                 <a href="javascript:void(0);" class="text-ingfo add-topup-request" topup_id="{{ $topup->id }}" data-toggle="tooltip" data-placement="bottom" title="Approve Topup"><i class="fas fa-plus-circle"></i></a>
+                @endif
                 @endif
               </td>
             </tr>
@@ -128,6 +157,8 @@
   </div>
 </div>
 <!-- /.row -->
+
+@include('admin.topup_request.TopupModal');
 @push('custom-script')
 
 <!-- Modal -->

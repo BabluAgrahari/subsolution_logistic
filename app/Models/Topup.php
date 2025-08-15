@@ -10,6 +10,13 @@ class Topup extends BaseModel
 {
     use HasFactory;
 
+    public function scopeUserAccess($query)
+    {
+        if (Auth::user()->isFranchisee()) {
+            $query->where('franchisee_id', Auth::user()->franchisee_id);
+        }
+    }
+
     public function scopeAllCount($query)
     {
         return $query->where('retailer_id', Auth::user()->_id)->count();

@@ -18,10 +18,10 @@ class UpdateEmployeeValidation extends FormRequest
     public function rules(Request $request)
     {
             return [
-                'full_name'       => 'required|string|max:30',
+                'full_name'       => 'required|string|max:100',
                 'mobile_no'       => 'required|numeric|digits:10',
                 'address'         => 'nullable|string|max:1000',
-                'email'           => 'required|email|max:30',
+                'email'           => 'required|email|max:200',
                 'gender'          => 'required',
             ];
     }

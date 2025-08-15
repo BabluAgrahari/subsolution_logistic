@@ -15,30 +15,17 @@ class PassbookController extends Controller
     public function index(Request $request)
     {
         try {
-            $outlets = Outlet::select('_id', 'outlet_name')->where('account_status', 1)->orderBy('created', 'DESC')->get();
+            $outlets = Outlet::select('_id', 'outlet_name')->userAccess()->where('account_status', 1)->orderBy('created', 'DESC')->get();
 
-            $query = TransferHistory::query();
+            $query = TransferHistory::with('Shipment')->userAccess();
             if (!empty($request->outlet_id))
                 $query->where('outlet_id', $request->outlet_id);
 
             if (!empty($request->type))
                 $query->where('type', $request->type);
 
-            $start_date = $request->start_date;
-            $end_date   = $request->end_date;
-
-            if (!empty($start_date) && !empty($end_date)) {
-                $start_date = strtotime(trim($start_date) . " 00:00:00");
-                $end_date   = strtotime(trim($end_date) . " 23:59:59");
-            } else {
-                $start_date = strtotime(trim(date('d-m-Y') . " 00:00:00"));
-                $end_date = strtotime(trim(date('Y-m-d') . " 23:59:59"));
-            }
-
-            $query->whereBetween('created', [$start_date, $end_date]);
-
             $perPage = (!empty($request->perPage)) ? $request->perPage : config('constants.perPage');
-            $data['passbook'] = $query->orderBy('created', 'DESC')->paginate($perPage);
+            $data['passbook'] = $query->dateRange($request->date_range)->orderBy('created', 'DESC')->paginate($perPage);
 
             $request->request->remove('page');
             $request->request->remove('perPage');
@@ -76,7 +63,7 @@ class PassbookController extends Controller
                 $end_date   = $date[1];
             }
 
-            $query = TransferHistory::query();
+            $query = TransferHistory::query()->userAccess();
             if (!empty($request->outlet_id))
                 $query->where('outlet_id', $request->outlet_id);
 

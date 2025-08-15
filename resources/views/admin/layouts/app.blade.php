@@ -4,142 +4,237 @@
 
 <head>
 
-  <meta charset="utf-8">
+    <meta charset="utf-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-  <title>Money Partner</title>
-  <link rel="icon" type="image/x-icon" href="{{ asset('assets')}}/profile/logo.PNG">
-  <!-- Google Font: Source Sans Pro -->
+    <title>{{ Auth::user()->franchisee_name ?? 'Ship Subsolution' }}</title>
+    <link rel="icon" type="image/x-icon" href="{{ Auth::user()->fav_icon ?? asset('shortLogo.png') }}">
+    <!-- Google Font: Source Sans Pro -->
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
 
-  <!-- Font Awesome -->
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/fontawesome-free/css/all.min.css">
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/fontawesome-free/css/all.min.css">
+    <!-- Ionicons -->
 
-  <!-- Ionicons -->
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
 
-  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/select2/css/select2.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
 
-  <!-- Tempusdominus Bootstrap 4 -->
+    <!-- Tempusdominus Bootstrap 4 -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+    <link rel="stylesheet"
+        href="{{ asset('assets') }}/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
 
-  <!-- iCheck -->
+    <!-- iCheck -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
 
-  <!-- JQVMap -->
+    <!-- JQVMap -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/jqvmap/jqvmap.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/jqvmap/jqvmap.min.css">
 
-  <!-- Theme style -->
+    <!-- Theme style -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/dist/css/adminlte.min.css">
 
-  <!-- overlayScrollbars -->
+    <!-- overlayScrollbars -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
 
-  <!-- Daterange picker -->
+    <!-- Daterange picker -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/daterangepicker/daterangepicker.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/daterangepicker/daterangepicker.css">
 
-  <!-- summernote -->
+    <!-- summernote -->
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/chart.js/Chart.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/chart.js/Chart.css">
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/plugins/summernote/summernote-bs4.min.css">
+    <link rel="stylesheet" href="{{ asset('assets') }}/plugins/summernote/summernote-bs4.min.css">
 
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.10.25/css/dataTables.bootstrap4.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
 
-  <link rel="stylesheet" href="{{ asset('assets') }}/custom/custom.css">
-  <link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap-switch-button@1.1.0/css/bootstrap-switch-button.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap-switch-button@1.1.0/dist/bootstrap-switch-button.min.js"></script>
-  <style>
-    input {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 12px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+    <link rel="stylesheet" href="{{ asset('assets') }}/custom/custom.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-toast-plugin/1.3.2/jquery.toast.css"
+        integrity="sha512-8D+M+7Y6jVsEa7RD6Kv/Z7EImSpNpQllgaEIQAtqHcI0H6F4iZknRj0Nx1DCdB+TwBaS+702BGWYC0Ze2hpExQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    select {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 12px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+    <link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap-switch-button@1.1.0/css/bootstrap-switch-button.min.css"
+        rel="stylesheet">
+    <link href="{{ asset('assets') }}/plugins/jquery-ui/jquery-ui.min.css" rel="stylesheet">
+    <link href="{{ asset('assets') }}/plugins/jquery-ui/jquery-ui.theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap-switch-button@1.1.0/dist/bootstrap-switch-button.min.js">
+    </script>
 
-    textarea,
-    .input-group-text {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 12px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        input {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 12px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
 
-    label {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 12px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+        .select2 {
+            width: 100%;
+        }
 
-    .card-title {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 14px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+        select {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 12px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
 
-    .btn {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 12px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
+        textarea,
+        .input-group-text {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 12px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
 
-    .modal-title {
-      font-family: IBM Plex Sans, sans-serif !important;
-      font-size: 14px !important;
-      letter-spacing: 0.01em;
-      height: auto;
-    }
-    
-    .sidebar-mini .main-sidebar .nav-link, .sidebar-mini-md .main-sidebar .nav-link, .sidebar-mini-xs .main-sidebar .nav-link {
-    width: calc(180px - 0.5rem * 2);
-    
-}
-    
-    .main-sidebar, .main-sidebar::before {
-    transition: margin-left .3s ease-in-out,width .3s ease-in-out;
-    width: 180px;
-}
-    
-    @media (min-width: 768px){
-body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .content-wrapper, body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .main-footer, body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .main-header {
-    transition: margin-left .3s ease-in-out;
-    margin-left: 180px;
-}
-    }
-    
-  </style>
+        label {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 12px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
+
+        .card-title {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 14px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
+
+        .btn {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 12px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
+
+        .modal-title {
+            font-family: IBM Plex Sans, sans-serif !important;
+            font-size: 14px !important;
+            letter-spacing: 0.01em;
+            height: auto;
+        }
+
+        .sidebar-mini .main-sidebar .nav-link,
+        .sidebar-mini-md .main-sidebar .nav-link,
+        .sidebar-mini-xs .main-sidebar .nav-link {
+            width: calc(180px - 0.5rem * 2);
+
+        }
+
+        .main-sidebar,
+        .main-sidebar::before {
+            transition: margin-left .3s ease-in-out, width .3s ease-in-out;
+            width: 180px;
+        }
+
+        @media (min-width: 768px) {
+
+            body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .content-wrapper,
+            body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .main-footer,
+            body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .main-header {
+                transition: margin-left .3s ease-in-out;
+                margin-left: 180px;
+            }
+        }
+
+        .badge.bg-success {
+            background-color: #2fc296 !important;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+        .badge.bg-info {
+            background-color: #6be4f8 !important;
+            font-weight: 500x;
+            color: #000;
+            letter-spacing: 1px;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+        .badge.bg-primary {
+            background-color: #82a5fd !important;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+        .badge.bg-warning {
+            background-color: #e6b216 !important;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+
+        .badge.bg-danger {
+            background-color: #e9818b !important;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+        .badge.bg-secondary {
+            background-color: #9d9c97 !important;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 50px;
+        }
+
+        table.dataTable thead th,
+        table.dataTable tfoot th {
+            font-weight: 600 !important;
+        }
+
+        #DataTables_Table_0 {
+            width: 100% !important;
+        }
+
+        table.dataTable tbody th,
+        table.dataTable tbody td {
+            padding: 5px;
+        }
+    </style>
 </head>
 
-<body class="sidebar-mini layout-fixed" style="font-family: IBM Plex Sans,sans-serif!important;
+<body class="sidebar-mini layout-fixed"
+    style="font-family: IBM Plex Sans,sans-serif!important;
     font-size: 12px !important;
     letter-spacing: 0.01em;
     height: auto;">
 
-  <div class="wrapper">
+    <div class="wrapper">
 
-    <!-- Preloader -->
+        <!-- Preloader -->
 
-    <!-- <div class="preloader flex-column justify-content-center align-items-center">
+        <!-- <div class="preloader flex-column justify-content-center align-items-center">
 
       <img class="" src="{{ asset('assets/profile/loader.gif') }}" alt="AdminLTELogo" style="height: 140px;
 
@@ -147,258 +242,313 @@ body:not(.sidebar-mini-md):not(.sidebar-mini-xs):not(.layout-top-nav) .content-w
 
     </div> -->
 
-    <!-- Navbar -->
+        <!-- Navbar -->
 
-    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
 
-      <!-- Left navbar links -->
+            <!-- Left navbar links -->
 
-      <ul class="navbar-nav">
+            <ul class="navbar-nav">
 
-        <li class="nav-item">
-          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
-        </li>
-      </ul>
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i
+                            class="fas fa-bars"></i></a>
+                </li>
+            </ul>
 
-      <!-- Right navbar links -->
+            <!-- Right navbar links -->
 
-      <ul class="navbar-nav ml-auto">
+            <ul class="navbar-nav ml-auto">
 
-        <!-- <li class="nav-item">
+                <!-- <li class="nav-item">
           <a class="btn btn-success btn-xs mt-1"  href="{{ url('admin/check-bulk-status') }}" role="button">
           <i class="fab fa-audible"></i>&nbsp; Bulk Status
           </a>
         </li> -->
 
-        <!-- Messages Dropdown Menu -->
-        <li class="nav-item dropdown">
-          <a class="nav-link" data-toggle="dropdown" href="#">
-            <span><i class="far fa-user"></i></span>
-          </a>
-          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                <!-- Messages Dropdown Menu -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link" data-toggle="dropdown" href="#">
+                        <span><i class="far fa-user"></i></span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
 
-            <!-- Message Start -->
+                        <!-- Message Start -->
 
-            <a href="javascript:void(0);" class="pro-li dropdown-item"><span><img class="profile-small img-fluid img-circle" id="" src="{{ asset('assets') }}/profile/37.jpg" alt="User profile picture"></span> <span>{{ ucwords(Auth::user()->full_name)}}</span></a>
+                        <a href="javascript:void(0);" class="pro-li dropdown-item"><span><img
+                                    class="profile-small img-fluid img-circle" id=""
+                                    src="{{ Auth::user()->profile ?? asset('assets') . '/profile/37.jpg' }}"
+                                    alt=""></span>
+                            <span>{{ ucwords(Auth::user()->full_name) }}</span></a>
 
-            <!-- <a href="{{ url('admin/profile') }}" class="pro-li dropdown-item">
+                        <!-- <a href="{{ url('admin/profile') }}" class="pro-li dropdown-item">
               <span><i class="far fa-user"></i></span> Profile
             </a> -->
-            <a class="dropdown-item" href="{{ url('admin/logout') }}" onclick="event.preventDefault();
+                        <a class="dropdown-item" href="{{ url('admin/logout') }}"
+                            onclick="event.preventDefault();
                      document.getElementById('logout-form').submit();">
-              <button class="btn btn-danger logout-button w-100"><span class="icon is-small"> <i data-feather="log-out"></i> </span>
-                <form id="logout-form" action="{{ url('admin/logout') }}" method="POST" class="d-none">
-                  @csrf
-                </form>
-                <span>Logout</span>
-              </button>
-            </a>
-            <!-- <div class="dropdown-divider"></div> -->
-          </div>
-        </li>
+                            <button class="btn btn-danger logout-button w-100"><span class="icon is-small"> <i
+                                        data-feather="log-out"></i> </span>
+                                <form id="logout-form" action="{{ url('admin/logout') }}" method="POST"
+                                    class="d-none">
+                                    @csrf
+                                </form>
+                                <span>Logout</span>
+                            </button>
+                        </a>
+                        <!-- <div class="dropdown-divider"></div> -->
+                    </div>
+                </li>
 
 
-        <li class="nav-item">
-          <a class="nav-link" data-widget="fullscreen" href="#" role="button">
-            <i class="fas fa-expand-arrows-alt"></i>
-          </a>
-        </li>
-      </ul>
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </a>
+                </li>
+            </ul>
 
-    </nav>
+        </nav>
 
-    <!-- /.navbar -->
+        <!-- /.navbar -->
 
-    <!-- Main Sidebar Container -->
+        <!-- Main Sidebar Container -->
 
-    <aside class="main-sidebar sidebar-dark-primary elevation-4 bg-custom-sidebar">
+        <aside class="main-sidebar sidebar-dark-primary elevation-4 bg-custom-sidebar">
 
-      <!-- Brand Logo -->
+            <!-- Brand Logo -->
 
-      <!-- <a href="javascript:void(0);" class="brand-link">
+            {{-- <a href="javascript:void(0);" class="brand-link">
+                <img src="{{ asset('assets') }}/dist/img/AdminLTELogo.png" alt="AdminLTE Logo"
+                    class="brand-image img-circle elevation-3" style="opacity: .8">
+                <span class="brand-text font-weight-light">Money Partner</span>
+            </a> --}}
 
-        <img src="{{ asset('assets') }}/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+            <!-- Sidebar -->
 
-        <span class="brand-text font-weight-light">Money Partner</span>
+            <div class="sidebar">
 
-      </a> -->
+                <!-- Sidebar user panel (optional) -->
 
-      <!-- Sidebar -->
+                <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                    <div class="image">
+                        <img src="{{ Auth::user()->logo ?? asset('shortLogo.png') }}"
+                            class="img-circle elevation-2" alt="User Image">
+                    </div>
+                    <div class="info">
+                        <a href="javascript:void(0);"
+                            class="d-block">{{ ucwords(Auth::user()->franchisee_name ?? Auth::user()->full_name) }}</a>
+                        @if(Auth::user()->role !='franchisee')<span class="text-secondary">{{ ucwords(Auth::user()->role) }}</span>@endif
+                    </div>
+                </div>
 
-      <div class="sidebar">
+                @include('admin.layouts.sidebar')
 
-        <!-- Sidebar user panel (optional) -->
+            </div>
 
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <!-- /.sidebar -->
 
-          <div class="image">
+        </aside>
 
-            <img src="{{ asset('assets') }}/profile/37.jpg" class="img-circle elevation-2" alt="User Image">
+        <!-- Content Wrapper. Contains page content -->
 
-          </div>
+        <div class="content-wrapper">
 
-          <div class="info">
+            <!-- /.content-header -->
 
-            <a href="javascript:void(0);" class="d-block">{{ ucwords(Auth::user()->full_name) }}</a>
+            <section class="content bg-white">
 
-          </div>
+                <div class="container-fluid">
+
+                    @yield('content')
+
+                </div>
+
+            </section>
 
         </div>
 
-        @include('admin.layouts.sidebar')
-
-      </div>
-
-      <!-- /.sidebar -->
-
-    </aside>
-
-    <!-- Content Wrapper. Contains page content -->
-
-    <div class="content-wrapper">
-
-      <!-- /.content-header -->
-
-      <section class="content bg-white">
-
-        <div class="container-fluid">
-
-          @yield('content')
-
-        </div>
-
-      </section>
+        <footer class="main-footer">
+            <strong>Copyright &copy; 2021-{{ date('Y') }} <a href="{{url(request()->getSchemeAndHttpHost())}}" target="_blank">{{request()->getHost()}}</a>.</strong>
+            All rights reserved.
+            <div class="float-right d-none d-sm-inline-block">
+                <b>Version</b> 1.0.0-rc
+            </div>
+        </footer>
 
     </div>
 
-    <footer class="main-footer">
-      <strong>Copyright &copy; 2021-{{ date('Y') }} <a href="url('admin/money-transter')">MoneyPartner</a>.</strong>
-      All rights reserved.
-      <div class="float-right d-none d-sm-inline-block">
-        <b>Version</b> 1.0.0-rc
-      </div>
-    </footer>
+    <!-- ./wrapper -->
 
-  </div>
+    <!-- jQuery -->
+    <script src="{{ asset('assets') }}/plugins/jquery/jquery.min.js"></script>
+    <!-- jQuery UI 1.11.4 -->
+    <script src="{{ asset('assets') }}/plugins/jquery-ui/jquery-ui.min.js"></script>
 
-  <!-- ./wrapper -->
+    <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+    <script>
+        $.widget.bridge('uibutton', $.ui.button)
+    </script>
+    <!-- Bootstrap 4 -->
+    <script src="{{ asset('assets') }}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- ChartJS -->
+    <script src="{{ asset('assets') }}/plugins/chart.js/Chart.min.js"></script>
+    <!-- Sparkline -->
+    <!-- <script src="{{ asset('assets') }}/plugins/sparklines/sparkline.js"></script> -->
+    <!-- JQVMap -->
+    <script src="{{ asset('assets') }}/plugins/jqvmap/jquery.vmap.min.js"></script>
+    <script src="{{ asset('assets') }}/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
+    <!-- jQuery Knob Chart -->
+    <script src="{{ asset('assets') }}/plugins/jquery-knob/jquery.knob.min.js"></script>
+    <!-- daterangepicker -->
+    <script src="{{ asset('assets') }}/plugins/moment/moment.min.js"></script>
+    <script src="{{ asset('assets') }}/plugins/daterangepicker/daterangepicker.js"></script>
+    <!-- Tempusdominus Bootstrap 4 -->
+    <script src="{{ asset('assets') }}/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+    <!-- Summernote -->
+    <script src="{{ asset('assets') }}/plugins/summernote/summernote-bs4.min.js"></script>
+    <!-- overlayScrollbars -->
+    <script src="{{ asset('assets') }}/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="{{ asset('assets') }}/dist/js/adminlte.js"></script>
+    <!-- AdminLTE for demo purposes -->
+    <script src="{{ asset('assets') }}/plugins/chart.js/Chart.js"></script>
+    <!-- <script src="{{ asset('assets') }}/dist/js/demo.js"></script> -->
+    <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
+    <!-- <script src="{{ asset('assets') }}/dist/js/pages/dashboard.js"></script> -->
+    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="{{ asset('assets') }}/custom/custom_function.js"></script>
 
-  <!-- jQuery -->
-  <script src="{{ asset('assets') }}/plugins/jquery/jquery.min.js"></script>
-  <!-- jQuery UI 1.11.4 -->
-  <script src="{{ asset('assets') }}/plugins/jquery-ui/jquery-ui.min.js"></script>
-  <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-  <script>
-    $.widget.bridge('uibutton', $.ui.button)
-  </script>
-  <!-- Bootstrap 4 -->
-  <script src="{{ asset('assets') }}/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <!-- ChartJS -->
-  <script src="{{ asset('assets') }}/plugins/chart.js/Chart.min.js"></script>
-  <!-- Sparkline -->
-  <!-- <script src="{{ asset('assets') }}/plugins/sparklines/sparkline.js"></script> -->
-  <!-- JQVMap -->
-  <script src="{{ asset('assets') }}/plugins/jqvmap/jquery.vmap.min.js"></script>
-  <script src="{{ asset('assets') }}/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
-  <!-- jQuery Knob Chart -->
-  <script src="{{ asset('assets') }}/plugins/jquery-knob/jquery.knob.min.js"></script>
-  <!-- daterangepicker -->
-  <script src="{{ asset('assets') }}/plugins/moment/moment.min.js"></script>
-  <script src="{{ asset('assets') }}/plugins/daterangepicker/daterangepicker.js"></script>
-  <!-- Tempusdominus Bootstrap 4 -->
-  <script src="{{ asset('assets') }}/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
-  <!-- Summernote -->
-  <script src="{{ asset('assets') }}/plugins/summernote/summernote-bs4.min.js"></script>
-  <!-- overlayScrollbars -->
-  <script src="{{ asset('assets') }}/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-  <!-- AdminLTE App -->
-  <script src="{{ asset('assets') }}/dist/js/adminlte.js"></script>
-  <!-- AdminLTE for demo purposes -->
-  <script src="{{ asset('assets') }}/plugins/chart.js/Chart.js"></script>
-  <!-- <script src="{{ asset('assets') }}/dist/js/demo.js"></script> -->
-  <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-  <!-- <script src="{{ asset('assets') }}/dist/js/pages/dashboard.js"></script> -->
-  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
-  <script src="https://cdn.datatables.net/1.10.25/js/dataTables.bootstrap4.min.js"></script>
-  <script src="{{ asset('assets') }}/custom/custom_function.js"></script>
-  <script>
-    //filter open and close
-    $('#filter-btn').click(function() {
-      $('#filter').toggle();
-      if ($(this).text().trim() === "Filter") {
-        $(this).html('<i class="far fa-times-circle"></i>&nbsp;Close');
-      } else if ($(this).text().trim() === 'Close') {
-        $(this).html('<i class="fas fa-filter"></i>&nbsp;Filter');
-      }
-    })
+    <script src="{{ asset('assets') }}/plugins/select2/js/select2.full.min.js"></script>
 
-    $(document).ready(function() {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-toast-plugin/1.3.2/jquery.toast.min.js"
+        integrity="sha512-zlWWyZq71UMApAjih4WkaRpikgY9Bz1oXIW5G0fED4vk14JjGlQ1UmkGM392jEULP8jbNMiwLWdM8Z87Hu88Fw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-      $('[data-toggle="tooltip"]').tooltip();
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        //filter open and close
+        $('#filter-btn').click(function() {
+            $('#filter').toggle();
+            if ($(this).text().trim() === "Filter") {
+                $(this).html('<i class="far fa-times-circle"></i>&nbsp;Close');
+            } else if ($(this).text().trim() === 'Close') {
+                $(this).html('<i class="fas fa-filter"></i>&nbsp;Filter');
+            }
+        })
 
-    });
+        $(document).ready(function() {
+            $('.select2').select2()
+            $('.select2bs4').select2({
+                theme: 'bootstrap4'
+            })
+            $('[data-toggle="tooltip"]').tooltip();
+        });
 
-    //popover
-    $(document).ready(function() {
-      $('[data-toggle="popover"]').popover();
-    });
+        //popover
+        $(document).ready(function() {
+            $('[data-toggle="popover"]').popover();
+        });
 
-    //Date range as a button
-    $('#daterange-btn').daterangepicker({
-        ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        },
-        startDate: moment().subtract(29, 'days'),
-        endDate: moment()
-      },
-      function(start, end) {
-        $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
-      }
-    )
-
-    //show uploaded file name in input field
-
-    $(document).on('change', 'input[type=file]', function() {
-
-      var fileName = this.files[0].name;
-
-      $(this).parent().find('label').html(fileName);
-
-    })
-
-    /*start single image preview*/
-
-    $(document).on('change', '#imgInp', function() {
-
-      var fileName = imgInp.files[0].name;
-
-      $('.file-name').html(fileName);
-
-      const [file] = imgInp.files
-
-      if (file) {
-
-        $('#avatar').show();
-
-        avatar.src = URL.createObjectURL(file)
-
-      }
-
-    });
+        //Date range as a button
+        $('#daterange-btn').daterangepicker({
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf(
+                        'month')],
+                    'All Time': ['01/01/2023', moment()],
+                },
+                // startDate: moment().subtract(365, 'days'),
+                // endDate: moment()
+            },
+            function(start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
 
 
-    /*end single image preview*/
-  </script>
 
-  @stack('custom-script')
+        //show uploaded file name in input field
 
-  @stack('modal')
+        $(document).on('change', 'input[type=file]', function() {
+
+            var fileName = this.files[0].name;
+
+            $(this).parent().find('label').html(fileName);
+
+        })
+
+        /*start single image preview*/
+
+        function removeRecord(tr, url) {
+
+            if (confirm('Are you sure, you want to remove it.')) {
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: {
+                        "_token": "{{ csrf_token() }}",
+                        _method: 'delete'
+                    },
+
+                    success: function(res) {
+                        if (res.status) {
+                            tr.fadeOut('slow', () => {
+                                $(tr).remove();
+                            })
+                        }
+                        alertMsg(res.status, res.msg, 2000, true);
+                    }
+                });
+
+            }
+        }
+
+        $(document).on('change', '#imgInp', function() {
+
+            var fileName = imgInp.files[0].name;
+
+            $('.file-name').html(fileName);
+
+            const [file] = imgInp.files
+
+            if (file) {
+
+                $('#avatar').show();
+
+                avatar.src = URL.createObjectURL(file)
+
+            }
+
+        });
+
+        $('.data-table').on('draw.dt', function() {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+
+        function alertMsg(status, msg, delay = 1000, remove = false, id = false) {
+            let classN = status ? 'success' : 'danger';
+            let selector = remove ? 'messageRemove' : (id ? id : 'message');
+            let icon = status ? '<i class="fa-regular fa-circle-check"></i>' : '<i class="fa-regular fa-circle-xmark"></i>';
+            $('#' + selector).html(`<div class="alert alert-box alert-${classN} d-flex align-items-center w-100" role="alert">
+      ${icon}
+      <div class="alr-mgs"> <p>${msg}</p></div></div>`).fadeIn();
+            setTimeout(function() {
+                $('#' + selector).fadeOut('slow');
+            }, delay)
+        }
+        /*end single image preview*/
+    </script>
+    @stack('modal')
+    @stack('custom-script')
+    @stack('cjs')
+
 
 </body>
 

@@ -93,8 +93,10 @@ return [
 
         'mongodb' => [
             'driver' => 'mongodb',
-            'dsn' => env('DB_URI', 'mongodb+srv://callcenter:ZsQV4Vpihi6vVqAZ@cluster0.gcdem.mongodb.net/callcenter?retryWrites=true&w=majority'),
-            'database' => 'test',
+            // /'dsn' => env('DB_URI', 'mongodb://localhost:27017'),
+              'dsn' => env('DB_URI', 'mongodb://admin:82D26LJv5LRPrC@103.175.163.32:28080/?authSource=admin&readPreference=primary&directConnection=true&ssl=false'),
+
+            'database' => 'sub_express',
         ],
 
     ],
@@ -129,7 +131,7 @@ return [
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_database_'),
+            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_') . '_database_'),
         ],
 
         'default' => [

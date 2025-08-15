@@ -13,7 +13,7 @@
 
             <div class="card-body">
                 <div class="col-sm-12">
-                    <div class="position-relative p-3 bg-teal disabled color-palette" style="height: 180px">
+                    <div class="position-relative p-3 bg-teal disabled color-palette" style="height: 90px">
                         <div class="ribbon-wrapper">
                             <div class="ribbon btn-success">
                                 Webhook
@@ -35,7 +35,7 @@
                         </div>
 
 
-                        <small>Integrate Your Base URL Here for authenticate valid Api Source.</small>
+                        <!-- <small>Integrate Your Base URL Here for authenticate valid Api Source.</small>
                         <div class="form-group mr-4">
                             @if(!empty($base_url))
                             <input type="hidden" id="base_url_id" value="{{ $base_url->_id }}" />
@@ -49,7 +49,7 @@
                                 </span>
                             </div>
 
-                        </div>
+                        </div> -->
 
                     </div>
                 </div>
@@ -67,190 +67,21 @@
             <div class="card-body">
                 <div><b>Api Documentation (Postman) :</b>
                     <span>
-                        <a href="https://documenter.getpostman.com/view/18356665/UVsMtkKY#f427155c-5262-43b0-a799-6c608feca074" target="_blank" id="textl">https://documenter.getpostman.com/view/18356665/UVsMtkKY#f427155c-5262-43b0-a799-6c608feca074</a>
+                        <a href="https://documenter.getpostman.com/view/28641678/2sA3kbhJt8" target="_blank" id="textl">https://documenter.getpostman.com/view/28641678/2sA3kbhJt8</a>
                     </span>
-                      &nbsp;&nbsp;<span><a href="javascript:void(0);" onClick="copyToClipboard('#textl','#copyl')" class="text-success"><i class="fas fa-copy"></i></a></span>
-                      <span class="ml-2 d-none" id="copyl"><i class="fas fa-check-circle text-success"></i>Copied</span>
+                    &nbsp;&nbsp;<span><a href="javascript:void(0);" onClick="copyToClipboard('#textl','#copyl')" class="text-success"><i class="fas fa-copy"></i></a></span>
+                    <span class="ml-2 d-none" id="copyl"><i class="fas fa-check-circle text-success"></i>Copied</span>
 
                 </div>
 
                 <div><b>Postman Api Collection URL (JSON) :</b>
                     <span class="text-danger" id="textc">
-                       https://www.getpostman.com/collections/720dbf608d51665a1d07
+                    https://api.postman.com/collections/28641678-647fac3a-19c7-4e09-9ce2-6d715642c0cf?access_key=PMAT-01J2NQRG3Q6PY7JRMD7W6Y4B52
                     </span>
-                   &nbsp;&nbsp; <span><a href="javascript:void(0);" onClick="copyToClipboard('#textc','#copyc')" class="text-success"><i class="fas fa-copy"></i></a></span>
-                      <span class="ml-2 d-none" id="copyc"><i class="fas fa-check-circle text-success"></i>Copied</span>
+                    &nbsp;&nbsp; <span><a href="javascript:void(0);" onClick="copyToClipboard('#textc','#copyc')" class="text-success"><i class="fas fa-copy"></i></a></span>
+                    <span class="ml-2 d-none" id="copyc"><i class="fas fa-check-circle text-success"></i>Copied</span>
                 </div>
 
-                <!-- <div id="accordion">
-
-                    <div class="card card-secondary">
-                        <div class="card-header">
-                            <h4 class="card-title w-100">
-                                <a class="d-block w-100 collapsed" data-toggle="collapse" href="#collapseOne" aria-expanded="false">
-                                    Document of Login Api
-                                </a>
-                            </h4>
-                        </div>
-                        <div id="collapseOne" class="collapse show" data-parent="#accordion" style="">
-                            <div class="card-body">
-                                <div>
-                                    <table class="table table-bordered table-sm">
-                                        <tr>
-                                            <th>URL</th>
-                                            <td>{{ url('/api/login')}}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Method</th>
-                                            <td>POST</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Authorization</th>
-                                            <td>NO</td>
-                                        </tr>
-
-                                        <tr>
-                                            <th>Request</th>
-                                            <td>{<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"email":"ram@gmail.com",</br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"password":"123456"</br>
-                                                }</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Response</th>
-                                            <td>{<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"access_token": <span class="">"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.<br>
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;eyJpc3MiOiJodHRwOlwvXC8xMjcuMC4wLjE6ODAwMF
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;1NiwiZXhwIjoxNjQ1MjcyMzU2LCJuYmYiOjE2NDUyNj<br>
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;dUUiLCJzdWIiOiI2MWQwOTc0ZWEzNjAwMDAwOWUwMDUx<br>
-                                                    &nbsp;&nbsp;&nbsp;&nbsp;cwMWM0MDA4NzJkYjdhNTk3NmY3In0._6Id1G64UoyMy,</span><br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"token_type": "bearer",<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"expires_in": 3600,<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"user": {<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp; "name": demo,<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp;"email": "demo@gmail.com"<br>
-                                                &nbsp;&nbsp;&nbsp;&nbsp; }<br>
-                                                }</td>
-                                        </tr>
-                                    </table>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card card-secondary">
-                        <div class="card-header">
-                            <h4 class="card-title w-100">
-                                <a class="d-block w-100 collapsed" data-toggle="collapse" href="#collapseOne" aria-expanded="false">
-                                    Document of Signle Payout Api
-                                </a>
-                            </h4>
-                        </div>
-                        <div id="collapseOne" class="collapse" data-parent="#accordion" style="">
-                            <div class="card-body">
-
-                                <table class="table table-bordered table-sm">
-                                    <tr>
-                                        <th>URL</th>
-                                        <td>{{ url('/api/payout')}}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Method</th>
-                                        <td>POST</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Authorization</th>
-                                        <td>Bearer Token</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Request</th>
-                                        <td>{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"amount":"100",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"beneficiary_name":"Demo",<br>
-
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"payment_channel":{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"bank_name":"SBI Bank",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"account_number":"9987654322",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"ifsc_code":"SBI434"<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
-                                            }</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Response</th>
-                                        <td>{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"status": "success",
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"msg": "Transaction Request Created Successfully!"<br>
-                                            }</td>
-                                    </tr>
-                                </table>
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card card-secondary">
-                        <div class="card-header">
-                            <h4 class="card-title w-100">
-                                <a class="d-block w-100 collapsed" data-toggle="collapse" href="#collapseTwo" aria-expanded="false">
-                                    Document of Bulk Payout Api
-                                </a>
-                            </h4>
-                        </div>
-                        <div id="collapseTwo" class="collapse" data-parent="#accordion" style="">
-                            <div class="card-body">
-
-                                <table class="table table-bordered table-sm">
-                                    <tr>
-                                        <th>URL</th>
-                                        <td>{{ url('/api/bulk-payout')}}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Method</th>
-                                        <td>POST</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Authorization</th>
-                                        <td>Bearer Token</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Request</th>
-                                        <td>[<br>
-                                            &nbsp;&nbsp; {<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"amount":"100",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"beneficiary_name":"Demo",<br>
-
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"payment_channel":{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"bank_name":"SBI Bank",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"account_number":"9987654322",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"ifsc_code":"SBI434"<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp; }<br>
-                                            },<br>
-                                            &nbsp;&nbsp; {<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"amount":"100",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"beneficiary_name":"Demo",<br>
-
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"payment_channel":{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"bank_name":"SBI Bank",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"account_number":"9987654322",<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"ifsc_code":"SBI434"<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
-                                            &nbsp;&nbsp;}<br>
-                                            ]</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Response</th>
-                                        <td>{<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"status": "success",
-                                            &nbsp;&nbsp;&nbsp;&nbsp;"msg": "Transaction Request Created Successfully!"<br>
-                                            }</td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                </div> -->
             </div>
 
         </div>
@@ -338,14 +169,14 @@
         });
     });
 
-     function copyToClipboard(element, copy) {
-    var $temp = $("<input />");
-    $("#details1_dashboard").append($temp);
-    $temp.val($(element).text()).select();
-    document.execCommand("copy");
-    $(copy).removeClass('d-none');
-    $temp.remove();
-  }
+    function copyToClipboard(element, copy) {
+        var $temp = $("<input />");
+        $("#details1_dashboard").append($temp);
+        $temp.val($(element).text()).select();
+        document.execCommand("copy");
+        $(copy).removeClass('d-none');
+        $temp.remove();
+    }
 </script>
 @endpush
 

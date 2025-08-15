@@ -16,7 +16,8 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
-        \Fruitcake\Cors\HandleCors::class,
+        \Illuminate\Http\Middleware\HandleCors::class,
+        // \Fruitcake\Cors\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
@@ -56,9 +57,12 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
 
         'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        'global'=> \App\Http\Middleware\GlobalMiddleware::class,
         'retailer'  => \App\Http\Middleware\RetailerMiddleware::class,
+        'staff'  => \App\Http\Middleware\StaffMiddleware::class,
         'adminRedirect' => \App\Http\Middleware\RedirectAdmin::class,
         'retailerRedirect' => \App\Http\Middleware\RedirectRetailer::class,
+        'StaffRedirect' => \App\Http\Middleware\RedirectStaff::class,
         'employee' => \App\Http\Middleware\EmployeeMiddleware::class,
         'employeeRedirect' => \App\Http\Middleware\RedirectEmployee::class,
         'distributor' => \App\Http\Middleware\DistributorMiddleware::class,

@@ -32,20 +32,22 @@
               <img class="profile-user-img img-fluid img-circle" id="avatar" src="{{ (!empty($outlet->profile_image))?asset('attachment/').'/'.$outlet->profile_image:profileImage() }} " alt="User profile picture">
             </div>
 
-            <h3 class="profile-username text-center">{{ ucwords($outlet->retailer_name) }}</h3>
+            <h3 class="profile-username text-center">{{ ucwords($outlet->retailer_name??'') }}</h3>
 
-            <p class="text-muted text-center">{{ ucwords($outlet->user_type) }}</p>
+            <p class="text-muted text-center">{{ ucwords($outlet->user_type??'') }}</p>
 
             <ul class="list-group list-group-unbordered mb-3">
+              
               <li class="list-group-item">
-                <b>Total Topup Money</b> <a class="float-right">{!! mSign(Auth::user()->total_amount) !!}</a>
+                <b>Available Money</b> <a class="float-right">{!! mSign(Auth::user()->available_amount??0) !!}</a>
               </li>
               <li class="list-group-item">
-                <b>Spent Topup Money</b> <a class="float-right">{!! mSign(Auth::user()->spent_amount) !!}</a>
+                <b>Available Money</b> <a class="float-right"> <x-show-balance /></a>
+               
               </li>
-              <li class="list-group-item">
-                <b>Available Money</b> <a class="float-right">{!! mSign(Auth::user()->available_amount) !!}</a>
-              </li>
+              <!-- <li class="text-center mt-2">
+                <a href="javascript:void(0);"  id="create_topup" class=" btn-sm btn btn-success">Recharge Wallet</a>
+              </li> -->
             </ul>
           </div>
           <!-- /.card-body -->
@@ -62,20 +64,20 @@
             <strong><i class="fas fa-book mr-1"></i> Contact Number</strong>
 
             <p class="text-muted">
-              {{ $outlet->mobile_no }}, {{ $outlet->alternate_number }}
+              {{ $outlet->mobile_no??'' }}, {{ $outlet->alternate_number??'' }}
             </p>
 
             <hr>
 
             <strong><i class="fas fa-map-marker-alt mr-1"></i>Outlet Address</strong>
 
-            <p class="text-muted">{{ $outlet->outlet_address }}</p>
+            <p class="text-muted">{{ $outlet->outlet_address??'' }}</p>
 
             <hr>
 
             <strong><i class="fas fa-map-marker-alt mr-1"></i>User Address</strong>
 
-            <p class="text-muted">{{ $outlet->permanent_address }}</p>
+            <p class="text-muted">{{ $outlet->permanent_address??'' }}</p>
           </div>
           <!-- /.card-body -->
         </div>
@@ -89,6 +91,7 @@
               <li class="nav-item"><a class="nav-link active" href="#activity" data-toggle="tab">Outlet Information</a></li>
               <li class="nav-item"><a class="nav-link" href="#timeline" data-toggle="tab">Identity Information</a></li>
               <li class="nav-item"><a class="nav-link" href="#settings" data-toggle="tab">Personal Information</a></li>
+              <li class="nav-item"><a class="nav-link" href="#bankDetails" data-toggle="tab">Bank Details</a></li>
             </ul>
           </div><!-- /.card-header -->
           <div class="card-body">
@@ -102,35 +105,35 @@
                       <table class="table table-sm">
                         <tr>
                           <th>Outlet Type :</th>
-                          <td>{{ ucwords($outlet->outlet_type) }}</td>
+                          <td>{{ ucwords($outlet->outlet_type??'') }}</td>
                         </tr>
                         <tr>
                           <th>Outlet Name :</th>
-                          <td>{{ ucwords($outlet->outlet_name) }}</td>
+                          <td>{{ ucwords($outlet->outlet_name??'') }}</td>
                         </tr>
                         <tr>
                           <th>Outlet Address :</th>
-                          <td>{{ ucwords($outlet->outlet_address) }}</td>
+                          <td>{{ ucwords($outlet->outlet_address??'') }}</td>
                         </tr>
                         <tr>
                           <th>Outlet State :</th>
-                          <td>{{ ucfirst($outlet->state) }}</td>
+                          <td>{{ ucfirst($outlet->state??'') }}</td>
                         </tr>
                         <tr>
                           <th>Outlet City :</th>
-                          <td>{{ ucfirst($outlet->city) }}</td>
+                          <td>{{ ucfirst($outlet->city??'') }}</td>
                         </tr>
                         <tr>
                           <th>Outlet pincode :</th>
-                          <td>{{ ($outlet->pincode) }}</td>
+                          <td>{{ ($outlet->pincode??'') }}</td>
                         </tr>
                         <tr>
                           <th>Incorporation Date :</th>
-                          <td>{{ $outlet->incorporation_date }}</td>
+                          <td>{{ $outlet->incorporation_date??'' }}</td>
                         </tr>
                         <tr>
                           <th>Pancard Number :</th>
-                          <td>{{ $outlet->pancard }}</td>
+                          <td>{{ $outlet->pancard??'' }}</td>
                         </tr>
                         <tr>
                           <th>Account Status :</th>
@@ -138,6 +141,9 @@
                         </tr>
 
                       </table>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="{{url('retailer/profile-certificate/'.$outlet->_id)}}" class="text-secondary" title="Profile Certificate "><i class="fas fa-2x fa-file-pdf"></i></a>
                     </div>
                     <div class="col-md-6">
                       <div class="row">
@@ -335,6 +341,51 @@
                   </div>
                 </form>
               </div>
+
+
+              <div class="tab-pane" id="bankDetails">
+                <form class="form-horizontal" id="bank-details" action="{{ url('retailer/bank-details') }}" method="post" enctype="multipart/form-data">
+                  @csrf
+                  <input type="hidden" value="{{$outlet->_id}}" name="outlet_id">
+                  <div class="form-group row">
+                    <label for="inputName" class="col-sm-2 col-form-label">Acc. Holder Name</label>
+                    <div class="col-sm-10">
+                      <input type="text" name="bank_details[holder_name]" required value="{{ ucwords($outlet->bank_details['holder_name']??'')}}" class="form-control" id="inputName" placeholder="Holder Name">
+                      <span id="holder_name_msg" class="custom-text-danger"></span>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label for="inputEmail" class="col-sm-2 col-form-label">Bank Name</label>
+                    <div class="col-sm-10">
+                      <input type="text" name="bank_details[bank_name]" required class="form-control" value="{{ $outlet->bank_details['bank_name']??'' }}" id="inputEmail" placeholder="Bank Name">
+                      <span id="bank_name_msg" class="custom-text-danger"></span>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label for="inputName2" class="col-sm-2 col-form-label">Account No.</label>
+                    <div class="col-sm-10">
+                      <input type="number" required name="bank_details[account_no]" class="form-control" value="{{ $outlet->bank_details['account_no']??''}}" id="inputName2" placeholder="Account No">
+                      <span id="account_no_msg" class="custom-text-danger"></span>
+                    </div>
+
+                  </div>
+                  <div class="form-group row">
+                    <label for="inputName2" class="col-sm-2 col-form-label">IFSC</label>
+                    <div class="col-sm-10">
+                      <input type="text" name="bank_details[ifsc]" class="form-control" value="{{ $outlet->bank_details['ifsc']??'' }}" id="inputName2" placeholder="IFSC No">
+                      <span id="ifsc_msg" class="custom-text-danger"></span>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <div class="offset-sm-2 col-sm-10">
+                      <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
               <!-- /.tab-pane -->
             </div>
             <!-- /.tab-content -->
@@ -347,6 +398,9 @@
     <!-- /.row -->
   </div><!-- /.container-fluid -->
 </section>
+
+{{-- @include('retailer.topup.TopupModal'); --}}
+
 <!-- /.content -->
 @push('custom-script')
 <script>
@@ -391,6 +445,51 @@
         if (res.status == 'success') {
           $('form#add-outlet')[0].reset();
         }
+      }
+    });
+  });
+
+  /*end form submit functionality*/
+
+
+  /*start form submit functionality*/
+  $("form#bank-details").submit(function(e) {
+    e.preventDefault();
+    formData = new FormData(this);
+    var url = $(this).attr('action');
+    $.ajax({
+      data: formData,
+      type: "POST",
+      url: url,
+      dataType: 'json',
+      cache: false,
+      contentType: false,
+      processData: false,
+      beforeSend: function() {
+        $('.has-loader').addClass('has-loader-active');
+      },
+      success: function(res) {
+        //hide loader
+        $('.has-loader').removeClass('has-loader-active');
+
+        /*Start Validation Error Message*/
+        $('span.custom-text-danger').html('');
+        $.each(res.validation, (index, msg) => {
+          $(`#${index}_msg`).html(`${msg}`);
+        })
+        /*Start Validation Error Message*/
+
+        /*Start Status message*/
+        if (res.status == 'success' || res.status == 'error') {
+          Swal.fire(
+            `${res.status}!`,
+            res.msg,
+            `${res.status}`,
+          ).than(function() {
+            location.reload();
+          })
+        }
+        /*End Status message*/
       }
     });
   });

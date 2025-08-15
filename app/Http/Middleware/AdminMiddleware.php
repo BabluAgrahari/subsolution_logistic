@@ -18,19 +18,21 @@ class AdminMiddleware
             if ( Auth::user()->isRetailer() ) {
 
                 //check retialer otp verify or not
-                if(empty(Auth::user()->verify_otp) || !Auth::user()->verify_otp)
-                return redirect(url('otp-sent'));
+                // if(empty(Auth::user()->verify_otp) || !Auth::user()->verify_otp)
+                // return redirect(url('otp-sent'));
 
                 return redirect(url('retailer/dashboard'));
 
             }else if(Auth::user()->isEmployee()){
 
                 return redirect(url('employee/dashboard'));
-
-            }else if (Auth::user()->isAdmin()) {  // allow admin to proceed with request
+            } else if (Auth::user()->isStaff()) {
+                return redirect(url('staff/dashboard'));
+            }else if (Auth::user()->isAdmin() || Auth::user()->isFranchisee()) {  // allow admin to proceed with request
                 return $next($request);
+            }else if(Auth::user()->isSupperAdmin()){
+                return $next($request); 
             }else{
-
                 return redirect(url('/'));
             }
         }

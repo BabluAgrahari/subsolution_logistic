@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Shipment;
+use App\Observers\ShipmentObserver;
 use Illuminate\Pagination\Paginator;
-
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         //
+        $this->app->bind('request', function () {
+            return \Illuminate\Http\Request::capture();
+        });
     }
 
     /**
@@ -28,9 +31,11 @@ class AppServiceProvider extends ServiceProvider
     {
         //
         // Paginator::useBootstrap();
-         //URL::forceScheme('https');
+        //URL::forceScheme('https');
 
         Paginator::defaultView('pagination');
 
+        // Register Shipment Observer
+        Shipment::observe(ShipmentObserver::class);
     }
 }

@@ -64,12 +64,13 @@
                         <tr>
                             <th>Sr No.</th>
                             <th>Transaction Time</th>
-                            <th>Mode</th>
+                            <th>Mode/LRN/AWB</th>
                             <th>Transaction Amount</th>
-                            <th>Fees</th>
+                            <!-- <th>Fees</th> -->
                             <th>Closing Amount</th>
                             <th>Credit/Debit</th>
-                            <th>Status</th>
+                            <!-- <th>Status</th> -->
+                            <!-- <th>Remarks</th> -->
                         </tr>
                     </thead>
 
@@ -77,9 +78,27 @@
                     <tr>
                         <td>{{ ++$key }}</td>
                         <td>{{ date('Y-m-d H:i:s',$pb->created)}}</td>
-                        <td>{{ !empty($pb->transaction_type)?ucwords(str_replace('_',' ',$pb->transaction_type)):'-' }}</td>
+
+                        @if(!empty($pb->Shipment->ref_no))
+                        <td data-toggle="tooltip" data-placement="bottom" title="{{$pb->remark}}" data-original-title="{{$pb->remark}}">
+                            {{$pb->Shipment->ref_no??''}}
+                            @if(!empty($pb->Shipment->lrn))
+                            <br>
+                            <small><span>{!! !empty($pb->Shipment->lrn)?'<b>LRN:&nbsp;</b>'.$pb->Shipment->lrn:'' !!}</span></small>
+                            @endif
+                            @if(!empty((int)$pb->Shipment->differance_weight))
+                            <br>
+                            <small><b>Old Weight-&nbsp;</b>{{ $pb->Shipment->old_weight }}Kg <br> <b>New Weight-&nbsp;</b>{{ $pb->Shipment->final_weight }}kg</small>
+                            @endif
+                        </td>
+                        @else
+                        <td data-toggle="tooltip" data-placement="bottom" title="{{$pb->remark}}" data-original-title="{{$pb->remark}}">
+                            {{$pb->Shipment->payment_mode??''}}
+
+                        </td>
+                        @endif
                         <td>{!!mSign($pb->amount)!!}</td>
-                        <td>{!!(!empty($pb->fees))?mSign($pb->fees):'-' !!}</td>
+                        <!--   <td>{!!(!empty($pb->fees))?mSign($pb->fees):'-' !!}</td> -->
                         <td>{!!mSign($pb->closing_amount)!!}</td>
 
                         @if($pb->type == 'credit')
@@ -90,7 +109,8 @@
                         <td class="text-danger">-</td>
                         @endif
 
-                        <td>{{ ucfirst($pb->status) }}</td>
+                        <!-- <td>{{ ucfirst($pb->status) }}</td>
+                        <td>{{ ucfirst($pb->remark) }}</td> -->
                     </tr>
                     @endforeach
 
@@ -176,9 +196,9 @@
 
                             <div class="form-group">
                                 <label>Payment Data & Time</label>
-                                <input type="datetime-local" id="payment_date" name="payment_date" class="form-control form-control-sm datetimepicker-input" data-target="#reservationdatetime" value="<?= date('Y-m-d\TH:i') ?>" min="<?= date('Y-m-d\TH:i') ?>" max="2030-06-14T00:00">
+                                <input type="datetime-local" id="payment_date" name="payment_date" class="form-control form-control-sm datetimepicker-input" data-target="#reservationdatetime" value="<?= date('Y-m-d\TH:i') ?>" max="2030-06-14T00:00">
                             </div>
-
+                            <!-- min="<?= date('Y-m-d\TH:i') ?>" -->
                             <div class="form-group text-center">
                                 <input type="submit" class="btn btn-success btn-sm" id="submit_topup_id" value="Submit">
                             </div>

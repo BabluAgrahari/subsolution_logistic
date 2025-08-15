@@ -13,5 +13,8 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         //
+        'admin/bill-upload',
+        'phonepe-callback',
+        'phonepe-redirect'
     ];
 }

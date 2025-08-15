@@ -1,0 +1,326 @@
+// Webhook Order Creation Response
+{
+    "id": 820982911946154508,
+    "email": "jon@example.com",
+    "closed_at": null,
+    "created_at": "2025-08-13T04:20:00-04:00",
+    "updated_at": "2025-08-13T04:20:00-04:00",
+    "number": 1,
+    "note": null,
+    "token": "123456abcd",
+    "gateway": "shopify_payments",
+    "test": false,
+    "total_price": "199.65",
+    "subtotal_price": "189.65",
+    "total_weight": 400,
+    "total_tax": "10.00",
+    "taxes_included": true,
+    "currency": "USD",
+    "financial_status": "paid",
+    "confirmed": true,
+    "total_discounts": "0.00",
+    "total_line_items_price": "189.65",
+    "cart_token": null,
+    "buyer_accepts_marketing": false,
+    "name": "#1001",
+    "referring_site": "",
+    "landing_site": "/",
+    "cancelled_at": null,
+    "cancel_reason": null,
+    "total_price_usd": "199.65",
+    "checkout_id": 1234567890,
+    "checkout_token": "abcdef1234567890",
+    "order_status_url": "https://yourstore.myshopify.com/1234567890/orders/abcdef1234567890",
+    "location_id": null,
+    "source_identifier": null,
+    "source_url": null,
+    "processed_at": "2025-08-13T04:20:00-04:00",
+    "device_id": null,
+    "phone": "+1 (555) 555-5555",
+    "customer_locale": "en",
+    "app_id": 580111,
+    "browser_ip": "203.0.113.1",
+    "landing_site_ref": null,
+    "order_number": 1001,
+    "discount_applications": [],
+    "discount_codes": [],
+    "note_attributes": [],
+    "payment_gateway_names": [
+        "shopify_payments"
+    ],
+    "processing_method": "direct",
+    "checkout_id": 9012345678,
+    "source_name": "web",
+    "fulfillment_status": null,
+    "tags": "",
+    "contact_email": "jon@example.com",
+    "order_status_url": "https://yourstore.myshopify.com/1234567890/orders/abcdef1234567890",
+    "presentment_currency": "USD",
+    "total_line_items_price_set": {
+        "shop_money": {
+            "amount": "189.65",
+            "currency_code": "USD"
+        },
+        "presentment_money": {
+            "amount": "189.65",
+            "currency_code": "USD"
+        }
+    },
+    "total_price_set": {
+        "shop_money": {
+            "amount": "199.65",
+            "currency_code": "USD"
+        },
+        "presentment_money": {
+            "amount": "199.65",
+            "currency_code": "USD"
+        }
+    },
+    "total_shipping_price_set": {
+        "shop_money": {
+            "amount": "10.00",
+            "currency_code": "USD"
+        },
+        "presentment_money": {
+            "amount": "10.00",
+            "currency_code": "USD"
+        }
+    },
+    "line_items": [
+        {
+            "id": 866550311766439020,
+            "variant_id": 808950810,
+            "title": "Example T-Shirt",
+            "quantity": 1,
+            "sku": "EX-TSHIRT",
+            "variant_title": "Small",
+            "vendor": "Example Vendor",
+            "fulfillment_service": "manual",
+            "product_id": 632910392,
+            "requires_shipping": true,
+            "taxable": true,
+            "gift_card": false,
+            "name": "Example T-Shirt - Small",
+            "variant_inventory_management": "shopify",
+            "properties": [],
+            "product_exists": true,
+            "fulfillable_quantity": 1,
+            "grams": 200,
+            "price": "189.65",
+            "total_discount": "0.00",
+            "fulfillment_status": null,
+            "price_set": {
+                "shop_money": {
+                    "amount": "189.65",
+                    "currency_code": "USD"
+                },
+                "presentment_money": {
+                    "amount": "189.65",
+                    "currency_code": "USD"
+                }
+            }
+        }
+    ],
+    "shipping_lines": [
+        {
+            "id": 271878346596884015,
+            "title": "Standard Shipping",
+            "price": "10.00",
+            "code": "Standard",
+            "source": "shopify",
+            "phone": null,
+            "requested_fulfillment_service_id": null,
+            "delivery_category": null,
+            "carrier_identifier": null,
+            "discounted_price": "0.00",
+            "price_set": {
+                "shop_money": {
+                    "amount": "10.00",
+                    "currency_code": "USD"
+                },
+                "presentment_money": {
+                    "amount": "10.00",
+                    "currency_code": "USD"
+                }
+            }
+        }
+    ],
+    "billing_address": {
+        "first_name": "Jon",
+        "address1": "123 Oak St",
+        "phone": "555-555-5555",
+        "city": "Ottawa",
+        "zip": "K1A 0B1",
+        "province": "Ontario",
+        "country": "Canada",
+        "last_name": "Smith",
+        "address2": "",
+        "company": null,
+        "latitude": 45.41634,
+        "longitude": -75.6868,
+        "name": "Jon Smith",
+        "country_code": "CA",
+        "province_code": "ON"
+    },
+    "shipping_address": {
+        "first_name": "Jon",
+        "address1": "123 Oak St",
+        "phone": "555-555-5555",
+        "city": "Ottawa",
+        "zip": "K1A 0B1",
+        "province": "Ontario",
+        "country": "Canada",
+        "last_name": "Smith",
+        "address2": "",
+        "company": null,
+        "latitude": 45.41634,
+        "longitude": -75.6868,
+        "name": "Jon Smith",
+        "country_code": "CA",
+        "province_code": "ON"
+    },
+    "customer": {
+        "id": 115310627314723954,
+        "email": "jon@example.com",
+        "accepts_marketing": false,
+        "created_at": "2025-08-13T04:19:00-04:00",
+        "updated_at": "2025-08-13T04:19:00-04:00",
+        "first_name": "Jon",
+        "last_name": "Smith",
+        "orders_count": 1,
+        "state": "disabled",
+        "total_spent": "199.65",
+        "last_order_id": 820982911946154508,
+        "note": null,
+        "verified_email": true,
+        "phone": "+1 (555) 555-5555",
+        "tags": "",
+        "last_order_name": "#1001",
+        "currency": "USD"
+    }
+}
+//create fulfillment Request (id)-
+//Api - https://yourstore.myshopify.com/admin/api/2025-01/fulfillment_orders.json
+GET /admin/api/2025-01/orders/{order_id}/fulfillment_orders.json
+X-Shopify-Access-Token: {access_token}
+Content-Type: application/json
+
+Response -
+{
+    "fulfillment_orders": [
+        {
+            "id": 1046000835,
+            "shop_id": 548380009,
+            "order_id": 820982911946154508,
+            "status": "open",
+            "supported_actions": [
+                "create_fulfillment",
+                "move",
+                "cancel"
+            ],
+            "destination": {
+                "first_name": "Jon",
+                "last_name": "Smith",
+                "address1": "123 Oak St",
+                "phone": "555-555-5555",
+                "city": "Ottawa",
+                "zip": "K1A 0B1",
+                "province": "Ontario",
+                "country": "Canada"
+            },
+            "line_items": [
+                {
+                    "id": 1058737562,
+                    "shop_id": 548380009,
+                    "quantity": 1,
+                    "line_item_id": 866550311766439020
+                }
+            ]
+        }
+    ]
+}
+
+
+//create fulfillment Request -
+//Api -POST /admin/api/2025-01/fulfillments.json
+// X-Shopify-Access-Token: {access_token}
+// Content-Type: application/json
+
+// Request -
+{
+  "fulfillment": {
+    "message": "Your order has been shipped",
+    "notify_customer": true,
+    "tracking_info": {
+      "number": "AWB123456789",
+      "url": "https://tracking.courier.com/AWB123456789",
+      "company": "DHL Express"
+    },
+    "line_items_by_fulfillment_order": [
+      {
+        "fulfillment_order_id": 1046000835
+      }
+    ]
+  }
+}
+
+//Response -
+{
+    "fulfillment": {
+      "id": 255858046,
+      "order_id": 820982911946154508,
+      "status": "success",
+      "created_at": "2025-08-13T10:00:00-04:00",
+      "service": "manual",
+      "tracking_company": "DHL Express",
+      "tracking_number": "AWB123456789",
+      "tracking_url": "https://tracking.courier.com/AWB123456789",
+      "line_items": [
+        {
+          "id": 866550311766439020,
+          "variant_id": 808950810,
+          "title": "Example T-Shirt",
+          "quantity": 1
+        }
+      ],
+      "receipt": {},
+      "notify_customer": true
+    }
+  }
+
+
+//update fullfile message
+// POST /admin/api/2025-01/fulfillments/{fulfillment_id}/update_tracking.json
+// X-Shopify-Access-Token: {access_token}
+// Content-Type: application/json
+
+{
+  "fulfillment": {
+    "tracking_info": {
+      "number": "AWB987654321",
+      "url": "https://tracking.courier.com/AWB987654321",
+      "company": "BlueDart"
+    },
+    "notify_customer": true
+  }
+}
+
+//Response -
+{
+    "fulfillment": {
+      "id": 255858046,
+      "status": "success",
+      "tracking_company": "BlueDart",
+      "tracking_number": "AWB987654321",
+      "tracking_url": "https://tracking.courier.com/AWB987654321"
+    }
+  }
+  
+
+
+
+
+
+
+
+

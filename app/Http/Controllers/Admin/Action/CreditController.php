@@ -9,6 +9,7 @@ use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Libraries\Wallet\Wallet;
 
 class CreditController extends Controller
 {
@@ -16,18 +17,20 @@ class CreditController extends Controller
     public function index(Request $request)
     {
         try {
+            // if (!Auth::user()->isSupperAdmin())
+            //     return redirect('500')->with(['error' => 'Permission Denied']);
+
             $data['outlets'] = User::select('_id', 'outlet_name')->whereIn('role', ['retailer', 'distributor'])->get();
 
-            $query = CreditDebit::where('type', 'credit');
+            $query = CreditDebit::with(['ActionBy'])->where('type', 'credit');
             if (!empty($request->outlet_id))
                 $query->where('retailer_id', $request->outlet_id);
 
             if (!empty($request->payment_channel))
                 $query->where('channel', $request->payment_channel);
 
-            $start_date = $request->start_date;
-            $end_date   = $request->end_date;
-            if (!empty($start_date) && !empty($end_date)) {
+            if (!empty($request->date_range)) {
+                list($start_date, $end_date) = explode('-', $request->date_range);
                 $start_date = strtotime(trim($start_date) . " 00:00:00");
                 $end_date   = strtotime(trim($end_date) . " 23:59:59");
             } else {
@@ -39,18 +42,22 @@ class CreditController extends Controller
 
             $perPage = (!empty($request->perPage)) ? $request->perPage : config('constants.perPage');
             $data['credits'] = $query->paginate($perPage);
+            // pr($data['credits']);
             $data['payment_channel'] = PaymentChannel::select('_id', 'name')->get();
             $request->request->remove('page');
             $request->request->remove('perPage');
             $data['filter']  = $request->all();
             return view('admin.action.credit', $data);
         } catch (Exception $e) {
-            return redirect('500')->with(['error' => $e->getMessage()]);;
+            return redirect('500')->with(['error' => $e->getMessage()]);
         }
     }
 
     public function store(Request $request)
     {
+
+        // if (!Auth::user()->isSupperAdmin())
+        //     return response(['status' => false, 'msg' => 'Permission Denied']);
 
         try {
             $retailer_id  = $request->retailer_id;
@@ -63,6 +70,7 @@ class CreditController extends Controller
             $creditDebit = new CreditDebit();
             $creditDebit->retailer_id = $retailer_id;
             $creditDebit->user_id     = Auth::user()->_id;
+            $creditDebit->action_by   = Auth::user()->_id;
             $creditDebit->transaction_id = uniqCode(3) . rand(111111, 999999);
             $creditDebit->amount      = $amount;
             $creditDebit->payment_date = $payment_date;
@@ -77,16 +85,49 @@ class CreditController extends Controller
                 //add topup amount in retailer wallet
                 addTopupAmount($retailer_id, $amount);
 
-                $retailer_id      = $retailer_id;
-                $amount           = $amount;
-                $receiver_name    = '';
-                $payment_date     = $payment_date;
-                $status           = $status;
-                $payment_mode     = $payment_mode;
-                $type             = $payment_mode;
-                $transaction_fees = 0;
-                //insert data in transfer history collection
-                transferHistory($retailer_id, $amount, $receiver_name, $payment_date, $status, $payment_mode, $type, $transaction_fees, 'credit', $remark);
+                /*start passbook debit functionality*/
+                $para = [
+                    'retailer_id' => $retailer_id,
+                    'amount'      => $amount,
+                    'date'        => $payment_date,
+                    'fees'        => 0,
+                    'type'        => 'credit',
+                    'mode'        => $payment_mode,
+                    'remark'      => $remark,
+                ];
+                transferHistory($para);
+                /*end passbook debit functionality*/
+
+                
+                $paymentPayload = [
+                    "amount" => $amount,
+                    "currency" => "INR",
+                    "reference_id" => $creditDebit->transaction_id,
+                    "description" => "Amount Credit by Admin Manual Credit",
+                    "metadata" => "",
+                    "remarks" => [
+                      "status" => $status,
+                      "admin_comment" => $remark,
+                      "payment_date" => $payment_date,
+                      "payment_mode" => $payment_mode,
+                      "payment_channel" => $request->payment_channel,
+                      "payment_id" => $creditDebit->transaction_id,
+                      'channel'=> 'admin_manual',
+                      "credit_id"=> $creditDebit->_id
+                    ]
+            ];
+            $wallet = new Wallet();
+            $result = $wallet->creditAmount($paymentPayload,$retailer_id);
+
+            if(!$result['status']){
+                return response(['status' => 'error', 'msg' => $result['message']]);
+            }
+
+            if(!empty($result['txn_id'])){
+                $creditDebit = CreditDebit::find($creditDebit->_id);
+                $creditDebit->wallet_txn_id = $result['txn_id']??'';
+                $creditDebit->save();
+            }
 
                 return response(['status' => 'success', 'msg' => mSign($amount) . ' Credited Successfully', 'status_msg' => ucwords($status)]);
             } else {
@@ -103,6 +144,9 @@ class CreditController extends Controller
     {
 
         try {
+            // if (!Auth::user()->isSupperAdmin())
+            //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
             $credit = CreditDebit::find($id);
             die(json_encode(['status' => 'success', 'data' => $credit]));
         } catch (Exception $e) {
@@ -113,6 +157,9 @@ class CreditController extends Controller
 
     public function update(Request $request, $id)
     {
+        // if (!Auth::user()->isSupperAdmin())
+        //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
         try {
             $remark       = $request->remark;
             $creditDebit = CreditDebit::find($id);
@@ -144,6 +191,9 @@ class CreditController extends Controller
 
     public function showBlance($id)
     {
+        // if (!Auth::user()->isSupperAdmin())
+        //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
         $amount = User::select('available_amount')->where('_id', $id)->first();
         $available_amount = 0;
         if (!empty($amount))
@@ -157,6 +207,9 @@ class CreditController extends Controller
     public function export(Request $request)
     {
         try {
+            // if (!Auth::user()->isSupperAdmin())
+            //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
             $file_name = 'manual-credit';
 
             $delimiter = ","; //dfine delimiter

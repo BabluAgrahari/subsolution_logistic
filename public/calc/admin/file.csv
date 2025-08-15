@@ -1,0 +1,9 @@
+pickup_state,Destination Country,Destination State,Documents,Carrier,Weight Range From,Weight Range To,Each Unit,Unit Price
+Delhi,India,Maharashtra,Passport,DHL,0,5,kg,100
+Delhi,India,Goa,License,FedEx,5,10,kg,150
+Delhi,USA,California,ID,UPS,10,20,kg,200
+Mumbai,India,Karnataka,Passport,DHL,0,5,kg,120
+Mumbai,India,Tamil Nadu,License,FedEx,5,10,kg,180
+Kolkata,India,West Bengal,ID,UPS,0,5,kg,110
+Chennai,India,Kerala,Passport,FedEx,10,15,kg,220
+Bangalore,India,Telangana,License,DHL,5,10,kg,170

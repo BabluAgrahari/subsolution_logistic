@@ -3,14 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
+use App\Libraries\Payment\PhonePe;
 use App\Models\Outlet;
 use App\Models\PaymentChannel;
+use Illuminate\Support\Facades\Auth;
 use App\Models\PaymentMode\BankAccount;
 use App\Models\PaymentMode\QrCode;
 use App\Models\PaymentMode\Upi;
 use App\Models\Topup;
+use App\Libraries\Wallet\Wallet;
 use Exception;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use App\Services\MongoTransactionService;
 
 class TopupRequestController extends Controller
 {
@@ -18,8 +24,9 @@ class TopupRequestController extends Controller
     {
         try {
 
+            $data['paymentMode'] = Topup::groupBy('payment_mode')->get();
             //  $topups = Topup::get();
-            $outlets = Outlet::select('_id', 'outlet_name')->where('account_status', 1)->orderBy('created', 'DESC')->get();
+            $outlets = Outlet::userAccess()->select('_id', 'outlet_name')->whereIn('account_status', [1, '1'])->orderBy('created', 'DESC')->get();
 
             $query = Topup::query();
 
@@ -29,19 +36,12 @@ class TopupRequestController extends Controller
             if (!empty($request->transaction_id))
                 $query->where('payment_id', $request->transaction_id);
 
-            $start_date = $request->start_date;
-            $end_date   = $request->end_date;
+            if (!empty($request->payment_mode))
+                $query->where('payment_mode', $request->payment_mode);
 
-            if (!empty($start_date) && !empty($end_date)) {
-                $start_date = strtotime(trim($start_date) . " 00:00:00");
-                $end_date   = strtotime(trim($end_date) . " 23:59:59");
-            } else {
-                $start_date = strtotime(trim(date('d-m-Y') . " 00:00:00"));
-                $end_date = strtotime(trim(date('Y-m-d') . " 23:59:59"));
-            }
-            $query->whereBetween('created', [$start_date, $end_date]);
+
             $perPage = (!empty($request->perPage)) ? $request->perPage : config('constants.perPage');
-            $topups = $query->orderBy('created', 'DESC')->paginate($perPage);
+            $topups = $query->userAccess()->dateRange($request->date_range)->orderBy('created', 'DESC')->paginate($perPage);
 
             $data['topup_request'] = $topups;
             $data['outlets']   = $outlets;
@@ -62,15 +62,21 @@ class TopupRequestController extends Controller
     {
         try {
             $topup = Topup::find($request->id);
+
+            if($topup->status == 'success'){
+                return response(['status' => 'error', 'msg' => 'Topup already success']);
+            }
+
             $topup->status = $request->status;
             $topup->admin_comment   = $request->comment;
             $topup->payment_channel = $request->payment_channel;
             $topup->admin_action = 1;
-            $topup->save();
+            if(!$topup->save()){
+                return response(['status' => 'error', 'msg' => 'Something went wrong']);
+            }
+
             if ($topup->status == 'success') {
-
                 // $topups = Topup::select('amount')->where('status', 'success')->where('outlet_id', $topup->outlet_id)->get();
-
                 $amount = 0;
                 if (!empty($topup->amount))
                     $amount = $topup->amount;
@@ -78,21 +84,54 @@ class TopupRequestController extends Controller
                 //add topup amount in retailer wallet
                 addTopupAmount($topup->retailer_id, $amount);
 
-                $retailer_id      = $topup->retailer_id;
-                $amount           = $topup->amount;
-                $receiver_name    = '';
-                $payment_date     = $topup->payment_date;
-                $status           = $topup->status;
-                $payment_mode     = $topup->payment_mode;
-                $type             = $topup->payment_mode;
-                $transaction_fees = 0;
-                //insert data in transfer history collection
-                transferHistory($retailer_id, $amount, $receiver_name, $payment_date, $status, $payment_mode, $type, $transaction_fees, 'credit');
+                /*start passbook debit functionality*/
+                $para = [
+                    'retailer_id' => $topup->retailer_id,
+                    'amount'      => $topup->amount,
+                    'date'        => $topup->payment_date,
+                    'fees'        => 0,
+                    'type'        => 'credit',
+                    'mode'        => $topup->payment_mode,
+                    'remarks'     => '',
+                ];
+                transferHistory($para);
+                /*end passbook debit functionality*/
 
-                return response(['status' => 'success', 'msg' => 'Topup Request Success', 'status_msg' => ucwords($topup->status), 'id' => $topup->id]);
+                $paymentPayload = [
+                    "amount" => $topup->amount,
+                    "currency" => "INR",
+                    "reference_id" => $topup->payment_id,
+                    "description" => "Amount Credit by Admin Topup Request approval",
+                    "metadata" => "",
+                    "remarks" => [
+                      "status" => $topup->status,
+                      "admin_comment" => $topup->admin_comment,
+                      "payment_date" => $topup->payment_date,
+                      "payment_mode" => $topup->payment_mode,
+                      "payment_channel" => $topup->payment_channel,
+                      "payment_id" => $topup->payment_id,
+                      'channel'=> 'admin_approval',
+                      "topup_id"=> $topup->_id
+                    ]
+            ];
+            $wallet = new Wallet();
+            $result = $wallet->creditAmount($paymentPayload,$topup->retailer_id);
+
+            if(!$result['status']){
+                return response(['status' => 'error', 'msg' => $result['message']]);
+            }
+
+            if(!empty($result['txn_id'])){
+                $topup = Topup::find($request->id);
+                $topup->wallet_txn_id = $result['txn_id']??'';
+                $topup->save();
+            }
+            return response(['status' => 'success', 'msg' => 'Topup Request Success', 'status_msg' => ucwords($topup->status), 'id' => $topup->id]);
             } else if ($topup->status == 'rejected') {
+              
                 return response(['status' => 'success', 'msg' => 'Topup Request Rejected', 'status_msg' => ucwords($topup->status), 'id' => $topup->id]);
             } else {
+                
                 return response(['status' => 'error', 'msg' => 'Something Went Wrong']);
             }
         } catch (Exception $e) {
@@ -247,8 +286,14 @@ class TopupRequestController extends Controller
             $f = fopen('exportCsv/' . $file_name . '.csv', 'w'); //open file
 
             $transactionArray = [
-                'Transaction ID', 'Outlet', 'Amount', 'Payment Date', 'Payment Mode', 'Channel',
-                'Status', 'Datetime'
+                'Transaction ID',
+                'Outlet',
+                'Amount',
+                'Payment Date',
+                'Payment Mode',
+                'Channel',
+                'Status',
+                'Datetime'
             ];
             fputcsv($f, $transactionArray, $delimiter); //put heading here
 
@@ -275,7 +320,7 @@ class TopupRequestController extends Controller
                 $start_date = strtotime(trim(date("d-m-Y", strtotime('-30 days', strtotime($crrMonth)))) . " 00:00:00");
                 $end_date   = strtotime(trim(date('Y-m-d')) . " 23:59:59");
             }
-            $topups = $query->get();
+            $topups = $query->userAccess()->get();
 
             if ($topups->isEmpty())
                 return back()->with('error', 'There is no any record for export!');
@@ -312,5 +357,101 @@ class TopupRequestController extends Controller
         } catch (Exception $e) {
             return redirect('500');
         }
+    }
+
+
+    public function store(Request $request)
+    {
+        try {
+
+            $payment_id = uniqCode(6) . rand(1111, 9999);
+            $payload = ['payment_id' => $payment_id, 'amount' => ($request->amount * 100), 'phone_no' => Auth::user()->mobile_no];
+            $phonePe = new PhonePe();
+            $response = $phonePe->payment($payload);
+
+            $paymentStatus = false;
+            if (!empty($response) && $response['status'] == 'success') {
+                $url = $response['url'];
+                $paymentStatus = true;
+            }
+
+            $topup = new Topup();
+            $topup->retailer_id            = '65115e92d84cab152f40ab83';
+            $topup->outlet_id              = '65115e92d84cab152f40ab82';
+            $topup->payment_id             =  $response['trans_id'] ?? $payment_id;
+            $topup->payment_has_code       = $response['has_code'] ?? '';
+            $topup->payment_mode           = $request->payment_mode;
+            $topup->payment_reference_id   =  '';
+            $topup->amount                 = $request->amount;
+            $topup->comment                = $response['message'] ?? '';
+            $topup->message                = $response['message'] ?? '';
+            $topup->attachment             = $response['url'] ?? '';
+            $topup->api_response           = $response['api'] ?? array();
+            $topup->payment_status         = $response['payment_status'] ?? 'failed';
+            $topup->phone_no               = Auth::user()->mobile_no;
+            $topup->status                 = 'pending';
+            $topup->payment_date           = time();
+
+            if ($topup->save())
+                return response(['status' => true, 'url' => $url, 'paymentStatus' => $paymentStatus, 'msg' => 'Payment Initiated.']);
+
+            return response(['status' => false, 'msg' => 'Transaction not saved!']);
+        } catch (Exception $e) {
+            return response(['status' => 'error', 'msg' => $e->getMessage()]);
+        }
+    }
+
+
+
+    public function phonePeRedirect(Request $request)
+    {
+        Log::info('PhonePe Redirect Response', [$request->all()]);
+
+        $payload = [
+            'merchantId' => $request->merchantId,
+            'transactionId' => $request->transactionId
+        ];
+
+        $topup = Topup::where('payment_id', $request->transactionId)->first();
+        if (empty($topup)) {
+            return redirect()->to('admin/topup-list')->with('error', 'Something went wrong trans id not found.');
+        }
+        $phonePe = new PhonePe();
+        $res = $phonePe->getStatus($payload);
+        if (!empty($res) && $res['payment_status'] == 'PAYMENT_SUCCESS') {
+            $topup->status     = 'success';
+            $topup->admin_comment  = $res['message'] ?? '';
+            $topup->payment_channel = 'PhonePe';
+            $topup->admin_action = 1;
+            $topup->save();
+
+            if ($topup->status == 'success') {
+                $amount = $topup->amount ?? 0;
+                //add topup amount in retailer wallet
+                addTopupAmount($topup->retailer_id, $amount);
+                /*start passbook debit functionality*/
+                $para = [
+                    'retailer_id' => $topup->retailer_id,
+                    'amount'      => $topup->amount,
+                    'date'        => $topup->payment_date,
+                    'fees'        => 0,
+                    'type'        => 'credit',
+                    'mode'        => $topup->payment_mode,
+                    'remark'      => 'Amount Credit by PhonePe Topup',
+                ];
+                transferHistory($para);
+                /*end passbook debit functionality*/
+                Log::info("Amount Credited to wallet by PhonePe Topup", [$amount]);
+                return redirect()->to('admin/topup-list')->with('success', '"Amount Successfully Credited to wallet by PhonePe Topup.');
+            }
+        } else {
+            Log::warning("Amount not Credited to wallet, Due to not got success response from PhonePe.");
+            return redirect()->to('admin/topup-list')->with('error', 'Amount not Credited to wallet, Due to not got success response from PhonePe.');
+        }
+    }
+
+    public function phonePeCallback(Request $request)
+    {
+        Log::info('PhonePe Callback Response', [$request->all()]);
     }
 }

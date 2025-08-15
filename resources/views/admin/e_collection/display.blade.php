@@ -22,14 +22,9 @@
                     <form action="{{ url('admin/e-collection') }}">
                         <div class="form-row">
 
-                            <div class="form-group col-md-2">
-                                <label>Start Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['start_date']) ? $filter['start_date'] : '' ?>" name="start_date" />
-                            </div>
-
-                            <div class="form-group col-md-2">
-                                <label>End Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['end_date']) ? $filter['end_date'] : '' ?>" name="end_date" id="end-date" />
+                            <div class="col-md-2">
+                                <label>Date Range</label>
+                                <input type="text" class="form-control form-control-sm" value="<?= !empty($filter['date_range']) ? $filter['date_range'] : '' ?>" name="date_range" id="daterange-btn" />
                             </div>
 
                             <div class="form-group col-md-2">

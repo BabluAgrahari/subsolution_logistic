@@ -9,20 +9,33 @@ use App\Models\PaymentMode\QrCode;
 use App\Models\PaymentMode\Upi;
 use App\Models\Topup;
 use App\Models\TransferHistory;
+use App\Services\HMACAuth;
+use App\Libraries\Wallet\Wallet;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 class TopupController extends Controller
 {
 
     public function index(Request $request)
     {
-        try {
-            return view('retailer.topup.list');
-        } catch (Exception $e) {
-            return redirect('500')->with(['error' => $e->getMessage()]);;
-        }
+
+
+        // try {
+
+
+        $wallet = new Wallet();
+        $result =$wallet->getWallet(Auth::user()->_id);
+        echo "<pre>";
+        print_r($result);die;
+
+        return view('retailer.topup.list');
+        // } catch (Exception $e) {
+        //     return redirect('500')->with(['error' => $e->getMessage()]);
+
+        // }
     }
 
 
@@ -123,30 +136,30 @@ class TopupController extends Controller
     public function store(TopupValidation $request)
     {
         $topup = new Topup();
-        $topup->retailer_id            = Auth::user()->_id;
-        $topup->outlet_id              = Auth::user()->outlet_id;
-        $topup->payment_id             = uniqCode(3) . rand(1111, 9999);
-        $topup->payment_has_code       = uniqCode(16);
-        $topup->payment_mode           = $request->payment_mode;
-        $topup->payment_reference_id   = $request->payment_reference_id;
-        $topup->amount                 = $request->amount;
-        $topup->comment                = $request->comment;
-        $topup->attachment             = $request->attachment;
-        $topup->status                 = 'pending';
-        $topup->payment_date           = strtotime($request->payment_date);
+        $topup->retailer_id = Auth::user()->_id;
+        $topup->outlet_id = Auth::user()->outlet_id;
+        if (!empty(Auth::user()->franchisee_id))
+            $topup->franchisee_id = Auth::user()->franchisee_id;
+        $topup->payment_id = uniqCode(3) . rand(1111, 9999);
+        $topup->payment_has_code = uniqCode(16);
+        $topup->payment_mode = $request->payment_mode;
+        $topup->payment_reference_id = $request->payment_reference_id;
+        $topup->amount = $request->amount;
+        $topup->comment = $request->comment;
+        $topup->attachment = $request->attachment;
+        $topup->status = 'pending';
+        $topup->payment_date = strtotime($request->payment_date);
         //for file uploade
         if (!empty($request->file('attachment')))
-            $topup->attachment  = singleFile($request->file('attachment'), 'attachment/payment_request_proff');
+            $topup->attachment = singleFile($request->file('attachment'), 'attachment/payment_request_proff');
 
-        if ($topup->save())
+        if ($topup->save()) {
+
             return response(['status' => 'success', 'msg' => 'Your Request is Successfully for Topup!']);
+        }
 
         return response(['status' => 'error', 'msg' => 'Your Topup Request is Failed, Please Try Again!']);
     }
-
-
-
-
 
     public function edit(Topup $Topup)
     {
@@ -163,11 +176,11 @@ class TopupController extends Controller
     {
 
         $qr_code = $Topup;
-        $qr_code->name         = $request->name;
-        $qr_code->status       = $request->status;
+        $qr_code->name = $request->name;
+        $qr_code->status = $request->status;
         //for file uploade
         if (!empty($request->file('qr_code')))
-            $qr_code->qr_code  = singleFile($request->file('qr_code'), 'attachment/payment_mode');
+            $qr_code->qr_code = singleFile($request->file('qr_code'), 'attachment/payment_mode');
 
 
         if ($qr_code->save())
@@ -196,7 +209,7 @@ class TopupController extends Controller
 
         try {
             $Topup = Topup::find($request->id);
-            $Topup->status = (int)$request->status;
+            $Topup->status = (int) $request->status;
             $Topup->save();
             if ($Topup->status == 1)
                 return response(['status' => 'success', 'msg' => 'This QR Code is Active!', 'val' => $Topup->status]);
@@ -206,8 +219,6 @@ class TopupController extends Controller
             return response(['status' => 'error', 'msg' => 'Something went wrong!!']);
         }
     }
-
-
 
     public function transactionHistory(Request $request)
     {
@@ -235,18 +246,18 @@ class TopupController extends Controller
 
         foreach ($data as $val) {
             $dataArr[] = [
-                'sl_no'             => $i,
-                'used_amount'       => mSign($val->amount),
-                'reciever_name'     => ucwords($val->receiver_name),
-                'payment_date'      => date('Y-m-d', $val->payment_date),
-                'status'            => $val->status
+                'sl_no' => $i,
+                'used_amount' => mSign($val->amount),
+                'reciever_name' => ucwords($val->receiver_name),
+                'payment_date' => date('Y-m-d', $val->payment_date),
+                'status' => $val->status
             ];
             $i++;
         }
 
         $response = array(
             "draw" => intval($draw),
-            "iTotalRecords" =>  $totalRecordswithFilter,
+            "iTotalRecords" => $totalRecordswithFilter,
             "iTotalDisplayRecords" => $totalRecords,
             "aaData" => $dataArr
         );
@@ -254,106 +265,50 @@ class TopupController extends Controller
         exit;
     }
 
-
     public function topupHistory(Request $request)
     {
         try {
-             $query = Topup::where('retailer_id',Auth::user()->_id);
+            // $topup = Topup::orderBy('created', 'DESC')->first();
+            // pr($topup->toArray());
+            $data['paymentMode'] = Topup::where('retailer_id', Auth::user()->_id)->groupBy('payment_mode')->get();
+            $query = Topup::where('retailer_id', Auth::user()->_id);
 
             if (!empty($request->transaction_id))
                 $query->where('payment_id', $request->transaction_id);
 
-           $start_date = $request->start_date;
-            $end_date   = $request->end_date;
+            if (!empty($request->payment_mode))
+                $query->where('payment_mode', $request->payment_mode);
+
+            $start_date = $request->start_date;
+            $end_date = $request->end_date;
+
             if (!empty($start_date) && !empty($end_date)) {
                 $start_date = strtotime(trim($start_date) . " 00:00:00");
-                $end_date   = strtotime(trim($end_date) . " 23:59:59");
+                $end_date = strtotime(trim($end_date) . " 23:59:59");
             } else {
                 $start_date = strtotime(trim(date('d-m-Y') . " 00:00:00"));
                 $end_date = strtotime(trim(date('Y-m-d') . " 23:59:59"));
             }
 
             $perPage = (!empty($request->perPage)) ? $request->perPage : config('constants.perPage');
-            $topups = $query->whereBetween('created', [$start_date, $end_date])->paginate($perPage);
+            $topups = $query->whereBetween('created', [$start_date, $end_date])->orderBy('created', 'DESC')->paginate($perPage);
 
             $data['topup_request'] = $topups;
 
             $request->request->remove('page');
             $request->request->remove('perPage');
-            $data['filter']  = $request->all();
-            return view('retailer.topup.topup_history',$data);
+            $data['filter'] = $request->all();
+            return view('retailer.topup.topup_history', $data);
         } catch (Exception $e) {
-            return redirect('500')->with(['error' => $e->getMessage()]);;
+            return redirect('500')->with(['error' => $e->getMessage()]);
+            ;
         }
     }
 
+    public function export(Request $request)
+    {
 
-    // public function topupHistoryAjax(Request $request)
-    // {
-
-    //     $draw = $request->draw;
-    //     $start = $request->start;
-    //     $length = $request->length;
-    //     $search_arr = $request->search;
-    //     $searchValue = $search_arr['value'];
-
-    //     // count all data
-    //     $totalRecords = Topup::AllCount();
-
-    //     if (!empty($searchValue)) {
-    //         // count all data
-    //         $totalRecordswithFilter = Topup::LikeColumn($searchValue);
-    //         $data = Topup::GetResult($searchValue);
-    //     } else {
-    //         // get per page data
-    //         $totalRecordswithFilter = $totalRecords;
-    //         $data = Topup::where('retailer_id', Auth::user()->_id)->offset($start)->limit($length)->orderBy('created', 'DESC')->get();
-    //     }
-    //     $dataArr = [];
-    //     $i = 1;
-
-    //     foreach ($data as $val) {
-    //         $action = '<a href="javascript:void(0);" class="text-info edit_qr_code" data-toggle="tooltip" data-placement="bottom" title="Edit" qr_code_id="' . $val->_id . '"><i class="far fa-edit"></i></a>&nbsp;&nbsp;';
-    //         $action .= '<a href="javascript:void(0);" class="text-danger remove_qr_code"  data-toggle="tooltip" data-placement="bottom" title="Remove" qr_code_id="' . $val->_id . '"><i class="fas fa-trash"></i></a>';
-
-    //         if ($val->status == 'success') {
-    //             $payment_has_code = '<a href="javacript:void(0);" class="text-success" data-toggle="tooltip" data-placement="bottom" title="' . $val->admin_comment . '">' . $val->payment_id . '</a>';
-    //             $status = '<strong class="text-success">Approved</strong>';
-    //         } else if ($val->status == 'rejected') {
-    //             $payment_has_code = '<a href="javacript:void(0);" class="text-danger" data-toggle="tooltip" data-placement="bottom" title="' . $val->admin_comment . '">' . $val->payment_id . '</a>';
-    //             $status = '<strong class="text-danger">' . ucwords($val->status) . '</strong>';
-    //         } else if ($val->status == 'pending') {
-    //             $payment_has_code = '<a href="javacript:void(0);" class="text-warning" data-toggle="tooltip" data-placement="bottom" title="' . $val->admin_comment . '">' . $val->payment_id . '</a>';
-    //             $status = '<strong class="text-warning">' . ucwords($val->status) . '</strong>';
-    //         }
-
-    //         $dataArr[] = [
-    //             'sr_no'            => $i,
-    //             'payment_has_code' => $payment_has_code,
-    //             'payment_mode'     => ucwords(str_replace('_', ' ', $val->payment_mode)),
-    //             'amount'           => mSign($val->amount),
-    //             'status'           => $status,
-    //             'payment_date'     => date('d,M Y H:i', $val->payment_date),
-    //             'created_date'     => date('d,M Y', $val->created),
-    //             // 'action'            => $action
-    //         ];
-    //         $i++;
-    //     }
-
-    //     $response = array(
-    //         "draw" => intval($draw),
-    //         "iTotalRecords" =>  $totalRecordswithFilter,
-    //         "iTotalDisplayRecords" => $totalRecords,
-    //         "aaData" => $dataArr
-    //     );
-    //     echo json_encode($response);
-    //     exit;
-    // }
-
-
-    public function export(Request $request){
-
-try {
+        try {
             $file_name = 'topup-report';
 
             $delimiter = ","; //dfine delimiter
@@ -364,30 +319,36 @@ try {
             $f = fopen('exportCsv/' . $file_name . '.csv', 'w'); //open file
 
             $transactionArray = [
-                'Transaction ID', 'Outlet','Amount','Payment Date','Payment Mode','Channel',
-                'Status', 'Datetime'
+                'Transaction ID',
+                'Outlet',
+                'Amount',
+                'Payment Date',
+                'Payment Mode',
+                'Channel',
+                'Status',
+                'Datetime'
             ];
             fputcsv($f, $transactionArray, $delimiter); //put heading here
 
-            $query = Topup::where('retailer_id',Auth::user()->_id);
+            $query = Topup::where('retailer_id', Auth::user()->_id);
 
             if (!empty($request->transaction_id))
                 $query->where('payment_id', $request->transaction_id);
 
             $start_date = '';
-            $end_date   = '';
+            $end_date = '';
             if (!empty($request->date_range)) {
                 $date = explode('-', $request->date_range);
                 $start_date = $date[0];
-                $end_date   = $date[1];
+                $end_date = $date[1];
             }
             if (!empty($start_date) && !empty($end_date)) {
                 $start_date = strtotime(trim($start_date) . " 00:00:00");
-                $end_date   = strtotime(trim($end_date) . " 23:59:59");
+                $end_date = strtotime(trim($end_date) . " 23:59:59");
             } else {
                 $crrMonth = (date('Y-m-d'));
                 $start_date = strtotime(trim(date("d-m-Y", strtotime('-30 days', strtotime($crrMonth)))) . " 00:00:00");
-                $end_date   = strtotime(trim(date('Y-m-d')) . " 23:59:59");
+                $end_date = strtotime(trim(date('Y-m-d')) . " 23:59:59");
             }
             $topups = $query->get();
 
@@ -401,8 +362,8 @@ try {
                 $topup_val[] = !empty($topup->RetailerName['outlet_name']) ? $topup->RetailerName['outlet_name'] : '';
                 $topup_val[] = $topup->amount;
                 $topup_val[] = date('Y-m-d H:i:s A', $topup->payment_date);
-                $topup_val[] = !empty($topup->payment_mode)?ucwords(str_replace('_',' ',$topup->payment_mode)):'';
-                $topup_val[] = !empty($topup->payment_channel)?ucwords(str_replace('_',' ',$topup->payment_channel)):'';
+                $topup_val[] = !empty($topup->payment_mode) ? ucwords(str_replace('_', ' ', $topup->payment_mode)) : '';
+                $topup_val[] = !empty($topup->payment_channel) ? ucwords(str_replace('_', ' ', $topup->payment_channel)) : '';
                 $topup_val[] = strtoupper($topup->status);
                 $topup_val[] = date('Y-m-d H:i:s A', $topup->created);
 

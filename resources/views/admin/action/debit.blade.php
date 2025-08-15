@@ -9,27 +9,26 @@
 <div class="row">
     <div class="col-md-8">
         <div class="card-body table-responsive py-2 table-sm">
-            <div class="float-right">
-                <a href="{{ url('admin/debit-export') }}{{ !empty($_SERVER['QUERY_STRING'])?'?'.$_SERVER['QUERY_STRING']:''}}" class="btn btn-sm btn-success mr-2"><i class="fas fa-cloud-download-alt"></i>&nbsp;Export</a>
-                @if(!empty($filter))
-                <a href="javascript:void(0);" class="btn btn-sm btn-success" id="filter-btn"><i class="far fa-times-circle"></i>&nbsp;Close</a>
-                @else
-                <a href="javascript:void(0);" class="btn btn-sm btn-success" id="filter-btn"><i class="fas fa-filter"></i>&nbsp;Filter</a>
-                @endif
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="float-right">
+                        <a href="{{ url('admin/debit-export') }}{{ !empty($_SERVER['QUERY_STRING'])?'?'.$_SERVER['QUERY_STRING']:''}}" class="btn btn-sm btn-success mr-2"><i class="fas fa-cloud-download-alt"></i>&nbsp;Export</a>
+                        @if(!empty($filter))
+                        <a href="javascript:void(0);" class="btn btn-sm btn-success" id="filter-btn"><i class="far fa-times-circle"></i>&nbsp;Close</a>
+                        @else
+                        <a href="javascript:void(0);" class="btn btn-sm btn-success" id="filter-btn"><i class="fas fa-filter"></i>&nbsp;Filter</a>
+                        @endif
+                    </div>
+                </div>
             </div>
             <div class="row pl-2 pr-2" id="filter" <?= (empty($filter)) ? "style='display:none'" : "" ?>>
                 <div class="col-md-12 ml-auto">
                     <form action="{{ url('admin/debit') }}">
                         <div class="form-row">
 
-                            <div class="form-group col-md-3">
-                                <label>Start Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['start_date']) ? $filter['start_date'] : '' ?>" name="start_date" />
-                            </div>
-
-                            <div class="form-group col-md-3">
-                                <label>End Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['end_date']) ? $filter['end_date'] : '' ?>" name="end_date" id="end-date" />
+                            <div class="col-md-3">
+                                <label>Date Range</label>
+                                <input type="text" class="form-control form-control-sm" value="<?= !empty($filter['date_range']) ? $filter['date_range'] : '' ?>" name="date_range" id="daterange-btn" />
                             </div>
                             <div class="form-group col-md-3">
                                 <label>Channel</label>
@@ -65,6 +64,7 @@
                         <th>Transaction Id</th>
                         <th>Channel</th>
                         <th>Amount</th>
+                        <th>Action By</th>
                         <th>Datetime</th>
                     </tr>
                 </thead>
@@ -75,6 +75,7 @@
                         <td>{{ $credit->transaction_id }}</td>
                         <td>{{ $credit->channel}}</td>
                         <td>{!!mSign($credit->amount)!!}</td>
+                        <td>{{ucwords(!empty($credit->ActionBy->full_name)?$credit->ActionBy->full_name:(!empty($credit->ActionBy->name)?$credit->ActionBy->name:''))}}</td>
                         <td>{{ date('d M Y H:i',$credit->created)}}</td>
                     </tr>
                     @endforeach
@@ -97,7 +98,7 @@
 
                         <div class="form-group">
                             <label>Outlet Name</label>
-                            <select class="form-control form-control-sm" name="retailer_id" id="outlet_id">
+                            <select class="form-control form-control-sm select2" name="retailer_id" id="outlet_id">
                                 <option value="">Select</option>
                                 @foreach($outlets as $outlet)
                                 <option value="{{ $outlet->_id }}">{{ ucwords($outlet->outlet_name)}}</option>
@@ -131,7 +132,7 @@
                         </div>
 
                         <div class="">
-                            <input type="submit" value="Submit" class="btn btn-sm btn-success">
+                            <button type="submit" id="submit" class="btn btn-sm btn-success">Submit</button>
                             <a href="{{ url('admin/debit') }}" class="btn btn-sm btn-warning">Back</a>
                         </div>
                     </div>
@@ -146,6 +147,7 @@
 
 @push('custom-script')
 <script>
+    $('.select2').select2();
     $('#outlet_id').change(function() {
 
         var oultlet_id = $(this).val();
@@ -173,13 +175,11 @@
             contentType: false,
             processData: false,
             beforeSend: function() {
-                $('.cover-loader').removeClass('d-none');
-                $('#employee').hide();
+                $('#submit').html(`<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>&nbsp;Submitting...`).attr('disabled', true);
             },
             success: function(res) {
                 //hide loader
-                $('.cover-loader').addClass('d-none');
-                $('#employee').show();
+                $('#submit').html(`Submit`).removeAttr('disabled');
 
                 /*Start Validation Error Message*/
                 $('span.custom-text-danger').html('');

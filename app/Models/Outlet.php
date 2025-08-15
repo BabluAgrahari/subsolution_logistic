@@ -10,6 +10,15 @@ class Outlet extends BaseModel
     use HasFactory;
 
 
+    public function scopeUserAccess($query)
+    {
+        if (Auth::user()->role == 'staff') {
+            $outletIds = Auth::user()->outlet_ids ?? array();
+            $query->whereIn('_id', $outletIds);
+        } elseif (Auth::user()->isFranchisee()) {
+            $query->where('franchisee_id', Auth::user()->_id);
+        }
+    }
     public function scopeAllCount($query)
     {
 
@@ -45,5 +54,20 @@ class Outlet extends BaseModel
         $query->orWhere('state', 'like', "%$val%");
         $query->orWhere('mobile_no', 'like', "%$val%");
         return $query->get();
+    }
+
+
+    public function ApiCharges()
+    {
+        return $this->hasMany(Charges::class, 'outlet_id', '_id')->where('type', 'weight');
+    }
+    public function Apies()
+    {
+        return $this->hasMany(Charges::class, 'outlet_id', '_id');
+    }
+
+    public function Charges()
+    {
+        return $this->hasMany(Charges::class, 'outlet_id', '_id');
     }
 }

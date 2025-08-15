@@ -1,5 +1,3 @@
-
-
 //lead filter and reloade page
 $(document).ready(function(){
     $('a#clear').click(function(e){
@@ -13,3 +11,5 @@ $(document).ready(function(){
 
 
 });
+
+

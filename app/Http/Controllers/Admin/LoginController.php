@@ -5,20 +5,30 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Validation\LoginValidation;
 use App\Http\Validation\OTPValidation;
+use App\Mail\ForgetPassword;
+use App\Models\Franchisee;
 use App\Models\User;
+use App\Models\Outlet;
 use App\Support\Email;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 
 class LoginController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.login');
+         $user = User::first();
+        $schemadomain = $request->getSchemeAndHttpHost();
+        $domain = $request->getHost();
+        
+        $email = config('franchisee.domain')[$domain] ?? '';
+        $data['record'] = Franchisee::where('email', $email)->where('domain', 'LIKE', "%$schemadomain%")->first();
+        return view('admin.login', $data);
     }
 
 
@@ -31,31 +41,57 @@ class LoginController extends Controller
 
             if (Auth::attempt($credentials)) {
 
+                $user = User::find(Auth::user()->_id);
+                $user->web_login = 0;
+                $user->save();
+
                 if (Auth::user()->role == 'retailer') {
-                     setcookie('logged_in', 'logged', time() + 10800, "/");
-                    return redirect()->intended('retailer/dashboard');
-                    if (!empty($_COOKIE['logged_in']) && $_COOKIE['logged_in'] == 'logged')
-                        return redirect()->intended('retailer/dashboard');
 
-                    $otp = mt_rand(1111, 9999);
+                    $outlet = Outlet::find(Auth::user()->outlet_id);
 
-                    $user = User::where('_id', Auth::user()->_id)->where('mobile_number', Auth::user()->mobile_number)->first();
-                    $user->otp = $otp;
-                    if ($user->save()) {
-                        $email = $user->email;
-                        $source = $this->sendOtp($otp, $user->mobile_number, $user->full_name, $email);
-                        $data  = ['otp' => $otp, 'msg' => '<span class="text-success">Otp Sent Successfully in this ' . $source . ' !</span>'];
-                        return redirect()->intended('otp-sent')->with('message', $data);
+                    if (empty($outlet->account_status)) {
+                        Auth::logout();
+                        return redirect()->back()->with('success', 'Account is Inactive, Please Contact to support team.');
                     }
+
+                    return redirect()->intended('retailer/dashboard')
+                        ->withSuccess('Signed in');
+
+
+                    // if (!empty($_COOKIE['logged_in']) && $_COOKIE['logged_in'] == 'logged')
+                    //     return redirect()->intended('retailer/dashboard');
+
+                    // $otp = mt_rand(1111, 9999);
+
+                    // $user = User::where('_id', Auth::user()->_id)->where('mobile_number', Auth::user()->mobile_number)->first();
+                    // $user->otp = $otp;
+                    // if ($user->save()) {
+                    //     $email = $user->email;
+                    //     $source = $this->sendOtp($otp, $user->mobile_number, $user->full_name, $email);
+                    //     $data  = ['otp' => $otp, 'msg' => '<span class="text-success">Otp Sent Successfully in this ' . $source . ' !</span>'];
+                    //     return redirect()->intended('otp-sent')->with('message', $data);
+                    // }
                 } else if (Auth::user()->role == 'employee') {
                     return redirect()->intended('employee/dashboard')
                         ->withSuccess('Signed in');
                 } else if (Auth::user()->role == 'distributor') {
                     return redirect()->intended('distributor/dashboard')
                         ->withSuccess('Signed in');
-                } else if (Auth::user()->role == 'admin') {
-                    return redirect()->intended('admin/dashboard')
+                } else if (Auth::user()->role == 'staff') {
+                    return redirect()->intended('staff/dashboard')
                         ->withSuccess('Signed in');
+                } else if (Auth::user()->role == 'admin' || Auth::user()->role == 'supperadmin') {
+                    return redirect()->to('admin/dashboard');
+                } else if (Auth::user()->role == 'franchisee') {
+                    $franchisee = Franchisee::find(Auth::user()->franchisee_id);
+                    $existemail = $franchisee->email ?? '';
+                    $domain = request()->getHost();
+                    $email = config('franchisee.domain')[$domain] ?? '';
+                    // if ($existemail != $email) {
+                    //     Auth::logout();
+                    //     return redirect()->back()->with('success', 'Invaliad Login, Please Contact to support team.');
+                    // }
+                    return redirect()->to('admin/dashboard');
                 }
             }
             return redirect()->back()->with('success', 'Invalid credentials!');
@@ -64,6 +100,49 @@ class LoginController extends Controller
         }
     }
 
+
+    public function webLogin($token)
+    {
+        try {
+            $user = User::where('web_login_token', $token)->first();
+            if (!empty($user)) {
+
+                $user->web_login = 1;
+                $user->save();
+                Auth::login($user);
+
+                if (Auth::user()->role == 'retailer') {
+
+                    $outlet = Outlet::find(Auth::user()->outlet_id);
+
+                    if (empty($outlet->account_status)) {
+                        $user->web_login = 0;
+                        $user->save();
+                        Auth::logout();
+                        return redirect()->back()->with('success', 'Account is Inactive, Please Contact to support team.');
+                    }
+
+                    return redirect()->intended('retailer/dashboard')
+                        ->withSuccess('Signed in');
+                } else if (Auth::user()->role == 'employee') {
+                    return redirect()->intended('employee/dashboard')
+                        ->withSuccess('Signed in');
+                } else if (Auth::user()->role == 'distributor') {
+                    return redirect()->intended('distributor/dashboard')
+                        ->withSuccess('Signed in');
+                } else if (Auth::user()->role == 'staff') {
+                    return redirect()->intended('staff/dashboard')
+                        ->withSuccess('Signed in');
+                } else if (Auth::user()->role == 'admin' || Auth::user()->role == 'supperadmin') {
+                    return redirect()->to('admin/dashboard');
+                } else if (Auth::user()->role == 'franchisee') {
+                    return redirect()->to('admin/dashboard');
+                }
+            }
+        } catch (Exception $e) {
+            return redirect('https://subsolution.in/login.php');
+        }
+    }
 
     public function otpSent()
     {
@@ -84,11 +163,11 @@ class LoginController extends Controller
 
         if ($res && $res1) {
 
-            $data  = ['otp' => $otp, 'msg' => '<span class="text-success">Otp Sent Successfully in this ' . $res . ' !</span>'];
+            $data = ['otp' => $otp, 'msg' => '<span class="text-success">Otp Sent Successfully in this ' . $res . ' !</span>'];
             return redirect()->intended('otp-sent')->with('message', $data);
         }
 
-        $data  = ['msg' => '<span class="text-danger">Someting went wrong, Otp not Sent Successfully!</span>'];
+        $data = ['msg' => '<span class="text-danger">Someting went wrong, Otp not Sent Successfully!</span>'];
         return redirect()->intended('otp-sent')->with('message', $data);
     }
 
@@ -134,14 +213,14 @@ class LoginController extends Controller
     {
 
         $validatedData = $request->validate([
-            'otp'  => 'required'
+            'otp' => 'required'
         ]);
 
         $otp = implode(',', $request->otp);
         $otp = trim(str_replace(',', '', $otp));
-        $id  = Auth::user()->_id;
+        $id = Auth::user()->_id;
 
-        $count = User::where('otp', (int)$otp)->where('_id', $id)->count();
+        $count = User::where('otp', auth()->user()->otp)->where('_id', $id)->count();
         if ($count > 0) {
             $user = User::find($id);
             $user->verify_otp = 1;
@@ -156,62 +235,52 @@ class LoginController extends Controller
     }
 
 
-    public function sendLinkview()
+    public function sendLinkview(Request $request)
     {
-        return view('admin.send_link');
+        $schemadomain = $request->getSchemeAndHttpHost();
+        $domain = $request->getHost();
+        $email = config('franchisee.domain')[$domain] ?? '';
+        $data['record'] = Franchisee::where('email', $email)->where('domain', 'LIKE', "%$schemadomain%")->first();
+        return view('admin.send_link', $data);
     }
 
 
     public function sendLink(Request $request)
     {
         $validatedData = $request->validate([
-            'email'  => 'required|email|exists:users,email'
+            'email' => 'required|email|exists:users,email'
         ]);
 
-        $token =  uniqid(18) . uniqid(18);
         $email = $request->email;
+        $token = uniqid(18) . uniqid(18);
+
+        $emailRes = Mail::to($request->email)->send(new ForgetPassword(['token' => $token]));
 
         $user = User::where('email', $email)->first();
         $user->token = $token;
         $user->save();
-
-        $msg = '<td>
-         <h5 class="text-center">Forgot Password link here.</h3
-           <p>Click Here&nbsp;&nbsp;<a href="' . url('forgot-password/' . $token) . '">' . $token . '</a> to Change Your Password</p>
-            <table cellpadding="0" cellspacing="0">
-            <tbody>
-            <tr>
-            <td class="text-center">
-            <!-- <a href="#" class="btn btn-primary" target="_blank">Click here</a> -->
-            <!-- <span style="font-size: 16px; font-weight:500;"> to complete the verification</span> -->
-            </td>
-            </tr>
-            </tbody>
-            </table>
-        </td>';
-
-        $message = $this->emailTemplate($msg);
-        $subject = 'Forgot password Link';
-        $dataM = ['msg' => $message, 'subject' => $subject, 'email' => $email];
-        $email = new Email();
-        $res = $email->composeEmail($dataM);
-
-        if ($res) {
-            return redirect()->back()->with('message', '<span class="text-success">Please check your Email for reset password.</span>');
-        } else {
-            $url = 'http://164.52.195.161/API/SendMsg.aspx?uname=20191682&pass=Cool@2020&send=WEBDUN&dest=' . $user->mobile_number . '&msg=Click Here&nbsp;&nbsp;<a href="' . url('forgot-password/' . $token) . '">' . $token . '</a> to Change Your Password';
-            $ressponse = Http::get($url);
-            if ($ressponse) {
-                return redirect()->back()->with('message', '<span class="text-success">Please check your SMS for reset password.</span>');
-            } else {
-                return redirect()->back()->with('message', '<span class="text-danger">Someting Went Wrong.</span>');
-            }
-            return redirect()->back()->with('message', '<span class="text-danger">Someting Went Wrong.</span>');
-        }
+        return redirect()->back()->with('message', '<span class="text-success">Please check your Email for reset password.</span>');
+        // if ($emailRes) {
+        //     return redirect()->back()->with('message', '<span class="text-success">Please check your Email for reset password.</span>');
+        // } else {
+        //     $url = 'http://164.52.195.161/API/SendMsg.aspx?uname=20191682&pass=Cool@2020&send=WEBDUN&dest=' . $user->mobile_number . '&msg=Click Here&nbsp;&nbsp;<a href="' . url('forgot-password/' . $token) . '">' . $token . '</a> to Change Your Password';
+        //     $ressponse = Http::get($url);
+        //     if ($ressponse) {
+        //         return redirect()->back()->with('message', '<span class="text-success">Please check your SMS for reset password.</span>');
+        //     } else {
+        //         return redirect()->back()->with('message', '<span class="text-danger">Someting Went Wrong.</span>');
+        //     }
+        //     return redirect()->back()->with('message', '<span class="text-danger">Someting Went Wrong.</span>');
+        // }
     }
 
-    public function forgotPassword($token)
+    public function forgotPassword(Request $request, $token)
     {
+        $schemadomain = $request->getSchemeAndHttpHost();
+        $domain = $request->getHost();
+        $email = config('franchisee.domain')[$domain] ?? '';
+        $data['record'] = Franchisee::where('email', $email)->where('domain', 'LIKE', "%$schemadomain%")->first();
+
         $data['token'] = $token;
         return view('admin.forgot_password', $data);
     }
@@ -219,8 +288,8 @@ class LoginController extends Controller
     public function forgotPasswordSave(Request $request)
     {
         $validatedData = $request->validate([
-            'confirm_password'  => 'required|min:6|max:16',
-            'password'  => 'required|max:16|min:6|same:confirm_password'
+            'confirm_password' => 'required|min:6|max:16',
+            'password' => 'required|max:16|min:6|same:confirm_password'
         ]);
         $password = $request->password;
         $token = $request->token;
@@ -247,11 +316,17 @@ class LoginController extends Controller
     public function logout()
     {
         $user = User::find(Auth::user()->_id);
+        $web_login = $user->web_login;
+        $user->web_login = 0;
         if ($user->role == 'retailer') {
             $user->verify_otp = 0;
-            $user->save();
         }
+        $user->save();
+
         Auth::logout();
+        if ($web_login) {
+            return redirect('https://subsolution.in/login.php');
+        }
         return redirect('/');
     }
 }

@@ -22,7 +22,7 @@ class PassbookController extends Controller
             //     $start_date = $date[0];
             //     $end_date   = $date[1];
             // }
-            $query = TransferHistory::where('retailer_id', Auth::user()->_id);
+            $query = TransferHistory::with('Shipment')->where('outlet_id', Auth::user()->outlet_id);
 
             if (!empty($request->type))
                 $query->where('type', $request->type);
@@ -34,15 +34,20 @@ class PassbookController extends Controller
                 $start_date = strtotime(trim($start_date) . " 00:00:00");
                 $end_date   = strtotime(trim($end_date) . " 23:59:59");
             } else {
-                $start_date = strtotime(trim(date('d-m-Y') . " 00:00:00"));
-                $end_date = strtotime(trim(date('Y-m-d') . " 23:59:59"));
+                $current_date = time();
+                $start_date = strtotime('-7 days', $current_date);
+                $end_date = $current_date;
+                $start_date = strtotime(trim(date('Y-m-d 00:00:00', $start_date)));
+                $end_date = strtotime(trim(date('Y-m-d 23:59:59', $end_date)));
+                // $start_date = strtotime(trim(date('d-m-Y') . " 00:00:00"));
+                // $end_date = strtotime(trim(date('Y-m-d') . " 23:59:59"));
             }
 
             $query->whereBetween('created', [$start_date, $end_date]);
 
             $perPage = (!empty($request->perPage)) ? $request->perPage : config('constants.perPage');
             $data['passbook'] = $query->orderBy('created', 'DESC')->paginate($perPage);
-
+// pr($data['passbook']->toArray());die;
             $request->request->remove('page');
             $request->request->remove('perPage');
             $data['filter']  = $request->all();

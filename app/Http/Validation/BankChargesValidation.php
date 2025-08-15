@@ -19,18 +19,23 @@ class BankChargesValidation extends FormRequest
     {
 
         return [
-            'from_amount'   => 'required|numeric',
-            'to_amount'     => 'required|numeric',
-            'type'          => 'required',
-            'charges'       => 'required'
+            'from_state'   => 'required',
+            'to_state'     => 'required',
+            // 'from_city'    => 'required',
+            // 'to_city'      => 'required',
+            'min_weight'   => 'required',
+            'max_weight'   => 'required',
+            'charges'      => 'required'
         ];
     }
     public function messages()
     {
         return [
-            'form_account.required' =>'From Account field is Required.',
-            'to_account.required'   =>'To Account field is Required.',
-            'type.required'         =>'Type field is Required.',
+            // 'form_account.required' =>'From Account field is Required.',
+            // 'to_account.required'   =>'To Account field is Required.',
+            // 'type.required'         =>'Type field is Required.',
+            'min_weight.required'   =>'Minimum weight is Requierd.',
+            'max_weight.required'   =>'Maximum weight is Requierd.',
             'charges.required'      =>'Charges field is Requierd.',
         ];
     }

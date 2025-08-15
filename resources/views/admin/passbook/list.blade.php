@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+@extends(layout())
 @section('content')
 @section('page_heading', 'Spent Amount Topup List')
 
@@ -25,27 +25,21 @@
             </div>
 
 
-            <div class="row pl-2 pr-2" id="filter" <?=(empty($filter))?"style='display:none'":""?>>
+            <div class="row pl-2 pr-2" id="filter" <?= (empty($filter)) ? "style='display:none'" : "" ?>>
                 <div class="col-md-12 ml-auto">
                     <form action="{{ url('admin/passbook') }}">
                         <div class="form-row">
 
-                            <div class="form-group col-md-2">
-                                <label>Start Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['start_date']) ? $filter['start_date'] : '' ?>" name="start_date" />
+                            <div class="col-md-2">
+                                <label>Date Range</label>
+                                <input type="text" class="form-control form-control-sm" value="<?= !empty($filter['date_range']) ? $filter['date_range'] : '' ?>" name="date_range" id="daterange-btn" />
                             </div>
-
-                            <div class="form-group col-md-2">
-                                <label>End Data</label>
-                                <input type="date" class="form-control form-control-sm" value="<?= !empty($filter['end_date']) ? $filter['end_date'] : '' ?>" name="end_date" id="end-date" />
-                            </div>
-
                             <div class="form-group col-md-2">
                                 <label>Type</label>
                                 <select class="form-control form-control-sm" name="type">
                                     <option value="">All</option>
-                                    <option value="credit" <?= (!empty($filter['type']) && $filter['type']=='credit')?'selected':'' ?>>Credit</option>
-                                    <option value="debit" <?= (!empty($filter['type']) && $filter['type']=='debit')?'selected':'' ?>>Debit</option>
+                                    <option value="credit" <?= (!empty($filter['type']) && $filter['type'] == 'credit') ? 'selected' : '' ?>>Credit</option>
+                                    <option value="debit" <?= (!empty($filter['type']) && $filter['type'] == 'debit') ? 'selected' : '' ?>>Debit</option>
                                 </select>
                             </div>
 
@@ -54,8 +48,8 @@
                                 <select class="form-control form-control-sm" name="outlet_id">
                                     <option value="">All</option>
                                     @foreach($outlets as $outlet)
-                                    <option value="{{ $outlet->_id}}" <?= (!empty($filter['outlet_id']) && $filter['outlet_id']==$outlet->_id)?'selected':'' ?>>{{ ucwords($outlet->outlet_name) }}</option>
-                                   @endforeach
+                                    <option value="{{ $outlet->_id}}" <?= (!empty($filter['outlet_id']) && $filter['outlet_id'] == $outlet->_id) ? 'selected' : '' ?>>{{ ucwords($outlet->outlet_name) }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -79,28 +73,43 @@
                             <th>Transaction Time</th>
                             <th>Mode</th>
                             <th>Transaction Amount</th>
-                            <th>Fees</th>
+                            <!-- <th>Fees</th> -->
                             <th>Closing Amount</th>
                             <th>Credit/Debit</th>
-                            <th>Status</th>
+                            <!-- <th>Status</th>
+                            <th>Remarks</th> -->
                         </tr>
                     </thead>
 
                     @foreach($passbook as $key=>$pb)
                     <?php
-                    $refaund= '';
-                   if($pb->transaction_type =='refund'){
-                       $account_no = (!empty($pb->bank_details['account_number']))?'Ac No- '.$pb->bank_details['account_number']:'';
-                        $refaund = (!empty($pb->receiver_name))?$pb->receiver_name.', '.$account_no:'';
-                   }
+                    $refaund = '';
+                    if ($pb->transaction_type == 'refund') {
+                        $account_no = (!empty($pb->bank_details['account_number'])) ? 'Ac No- ' . $pb->bank_details['account_number'] : '';
+                        $refaund = (!empty($pb->receiver_name)) ? $pb->receiver_name . ', ' . $account_no : '';
+                    }
                     ?>
                     <tr>
                         <td>{{ ++$key }}</td>
                         <td>{{ (!empty($pb->OutletName['outlet_name']))?$pb->OutletName['outlet_name']:'-'}}</td>
                         <td>{{ date('Y-m-d H:i:s',$pb->created)}}</td>
-                        <td><span data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$refaund}}">{{ !empty($pb->transaction_type)?ucwords(str_replace('_',' ',$pb->transaction_type)):'-' }}</span></td>
+
+                        @if(!empty($pb->Shipment->ref_no))
+                        <td data-toggle="tooltip" data-placement="bottom" title="{{$pb->remark}}" data-original-title="{{$pb->remark}}">
+                            {{$pb->Shipment->ref_no??''}}
+                            @if(!empty($pb->Shipment->lrn))
+                            <br>
+                            <small><span>{!! !empty($pb->Shipment->lrn)?'<b>LRN:&nbsp;</b>'.$pb->Shipment->lrn:'' !!}</span></small>
+                            @endif
+                            @if(!empty((int)$pb->Shipment->differance_weight))
+                            <br>
+                            <small><b>Old Weight-&nbsp;</b>{{ $pb->Shipment->old_weight }}Kg <br> <b>New Weight-&nbsp;</b>{{ $pb->Shipment->final_weight }}kg</small>
+                            @endif
+                        </td>
+                        @else
+                        <td>{{$pb->remark}}</td>
+                        @endif
                         <td>{!!mSign($pb->amount)!!}</td>
-                        <td>{!!(!empty($pb->fees))?mSign($pb->fees):'-' !!}</td>
                         <td>{!!mSign($pb->closing_amount)!!}</td>
 
                         @if($pb->type == 'credit')
@@ -108,9 +117,10 @@
                         @elseif($pb->type == 'debit')
                         <td class="text-danger">{{ ucfirst($pb->type) }}</td>
                         @else
-                         <td class="text-danger">-</td>
+                        <td class="text-danger">-</td>
                         @endif
-                        <td>{{ ucfirst($pb->status) }}</td>
+                        <!-- <td>{{ ucfirst($pb->status) }}</td>
+                        <td>{{ ucfirst($pb->remark) }}</td> -->
                     </tr>
                     @endforeach
 

@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\CreditDebit;
 use App\Models\PaymentChannel;
 use App\Models\User;
+use App\Models\Outlet;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Libraries\Wallet\Wallet;
 
 class DebitController extends Controller
 {
@@ -16,18 +18,20 @@ class DebitController extends Controller
     public function index(Request $request)
     {
         try {
+            // if (!Auth::user()->isSupperAdmin())
+            //     return redirect('500')->with(['error' => 'Permission Denied']);
+
             $data['outlets'] = User::select('_id', 'outlet_name')->whereIn('role', ['retailer', 'distributor'])->get();
 
-            $query = CreditDebit::where('type', 'debit');
+            $query = CreditDebit::with(['ActionBy'])->where('type', 'debit');
             if (!empty($request->outlet_id))
                 $query->where('retailer_id', $request->outlet_id);
 
             if (!empty($request->payment_channel))
                 $query->where('channel', $request->payment_channel);
 
-            $start_date = $request->start_date;
-            $end_date   = $request->end_date;
-            if (!empty($start_date) && !empty($end_date)) {
+            if (!empty($request->date_range)) {
+                list($start_date, $end_date) = explode('-', $request->date_range);
                 $start_date = strtotime(trim($start_date) . " 00:00:00");
                 $end_date   = strtotime(trim($end_date) . " 23:59:59");
             } else {
@@ -52,6 +56,9 @@ class DebitController extends Controller
     {
 
         try {
+            // if (!Auth::user()->isSupperAdmin())
+            //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
             $retailer_id  = $request->retailer_id;
             $amount       = $request->amount;
             $status       = 'success';
@@ -59,10 +66,19 @@ class DebitController extends Controller
             $remark       = $request->remark;
             $payment_date = time();
 
-            $user_amount = User::select('available_amount')->where('_id', $retailer_id)->first();
+            $user_amount = User::select('available_amount', 'outlet_id')->where('_id', $retailer_id)->first();
             $available_amount = 0;
             if (!empty($user_amount))
                 $available_amount = $user_amount->available_amount;
+
+
+            $outlet = Outlet::select('account_type', 'limit_amount')->find($user_amount->outlet_id);
+            if ($outlet->account_type == 'prepaid') {
+                $amount = (int)$outlet->limit_amount + $amount;
+            } elseif ($outlet->account_type == 'postpaid') {
+                $available_amount = (int)$outlet->limit_amount + $available_amount;
+            }
+
 
             if ($amount > $available_amount)
                 return response(['status' => 'error', 'msg' => 'Debited Failed, debited Amount is greater then available amount.']);
@@ -70,6 +86,7 @@ class DebitController extends Controller
             $creditDebit = new CreditDebit();
             $creditDebit->retailer_id = $retailer_id;
             $creditDebit->user_id     = Auth::user()->_id;
+            $creditDebit->action_by   = Auth::user()->_id;
             $creditDebit->transaction_id = uniqCode(3) . rand(111111, 999999);
             $creditDebit->amount      = $amount;
             $creditDebit->payment_date = $payment_date;
@@ -84,17 +101,46 @@ class DebitController extends Controller
                     return response(['status' => 'error', 'msg' => 'Something went wrong!']);
 
                 /*start passbook debit functionality*/
-                $amount        = $amount;
-                $receiver_name = '';
-                $payment_date  = time();
-                $status        = 'success';
-                $payment_mode  =  $payment_mode;
-                $transaction_fees = 0;
-                $type          = $payment_mode;
-                $retailer_id   = $retailer_id;
-
-                transferHistory($retailer_id, $amount, $receiver_name, $payment_date, $status, $payment_mode, $type, $transaction_fees, 'debit', $remark);
+                $para = [
+                    'retailer_id' => $retailer_id,
+                    'amount'      => $amount,
+                    'date'        => $payment_date,
+                    'fees'        => 0,
+                    'type'        => 'debit',
+                    'mode'        => $payment_mode,
+                    'remark'      => $remark,
+                ];
+                transferHistory($para);
                 /*end passbook debit functionality*/
+
+                $paymentPayload = [
+                    "amount" => $amount,
+                    "currency" => "INR",
+                    "reference_id" => $creditDebit->transaction_id,
+                    "description" => "Amount Debit by Admin Manual Debit",
+                    "metadata" => "",
+                    "remarks" => [
+                      "status" => $status,
+                      "admin_comment" => $remark,
+                      "payment_date" => $payment_date,
+                      "payment_mode" => $payment_mode,
+                      "payment_channel" => $request->payment_channel,
+                      "payment_id" => $creditDebit->transaction_id,
+                      'channel'=> 'admin_manual',
+                      "credit_id"=> $creditDebit->_id
+                    ]
+            ];
+            $wallet = new Wallet();
+            $result = $wallet->debitAmount($paymentPayload,$retailer_id);
+
+            if(!$result['status']){
+                return response(['status' => 'error', 'msg' => $result['message']]);
+            }
+                if(!empty($result['txn_id'])){
+            $creditDebit = CreditDebit::find($creditDebit->_id);
+            $creditDebit->wallet_txn_id = $result['txn_id']??'';
+            $creditDebit->save();
+            }
 
                 return response(['status' => 'success', 'msg' => mSign($amount) . ' Debited Successfully', 'status_msg' => ucwords($status)]);
             } else {
@@ -108,6 +154,9 @@ class DebitController extends Controller
 
     public function showBlance($id)
     {
+        // if (!Auth::user()->isSupperAdmin())
+        //     return response(['status' => false, 'msg' => 'Permission Denied']);
+
         $amount = User::select('available_amount')->where('_id', $id)->first();
         $available_amount = 0;
         if (!empty($amount))

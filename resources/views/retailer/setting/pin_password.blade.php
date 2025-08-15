@@ -1,11 +1,9 @@
 @extends('retailer.layouts.app')
 @section('content')
-@section('page_heading', 'Spent Amount Topup List')
-
 
 <div class="row">
 
-    <div class="col-md-6 mt-1">
+    <!-- <div class="col-md-6 mt-1">
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title">Change Pin</h3>
@@ -69,7 +67,7 @@
             </div>
         </div>
 
-    </div>
+    </div> -->
 
 
     <div class="col-md-6 mt-1">
@@ -78,9 +76,9 @@
                 <h3 class="card-title">Change Password</h3>
             </div>
 
-            <div class="card-body">
+            <div class="card-body" style="padding:0px!important;">
                 <div class="col-sm-12">
-                    <div class="position-relative p-3 bg-teal disabled color-palette">
+                    <div class="position-relative p-3 bg-te1al disabled color-palette">
                         <div class="ribbon-wrapper">
                             <div class="ribbon btn-success" style="font-size:9px">
                                 Password
@@ -166,7 +164,7 @@
         });
 
 
-$("#reset-pin").click(function(e) {
+        $("#reset-pin").click(function(e) {
             e.preventDefault();
             var email = $('#email').val();
             var url = "<?= url('retailer/send-email-link') ?>";

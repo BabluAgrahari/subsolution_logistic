@@ -48,6 +48,12 @@ return [
     */
 
     'channels' => [
+        'custom' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/logs.log'),
+            'level' => 'debug',
+            'days' => 60,
+        ],
         'stack' => [
             'driver' => 'stack',
             'channels' => ['single'],

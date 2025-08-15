@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\BaseModel;
+// use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class CreditDebit extends BaseModel
@@ -18,4 +19,7 @@ class CreditDebit extends BaseModel
             return $this->belongsTo('App\Models\Outlet','outlet_id','_id')->select('outlet_name');
         }
 
+        public function ActionBy(){
+            return $this->hasOne(User::class,'_id','action_by');
+        }
 }

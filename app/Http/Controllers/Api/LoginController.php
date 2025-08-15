@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Validation\LoginRequest as ValidationLoginRequest;
 use Exception;
+use App\Models\User;
+use App\Models\Outlet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
@@ -28,7 +31,6 @@ class LoginController extends Controller
                 ], 400);
             }
         } catch (JWTException $e) {
-            return $credentials;
             return response()->json([
                 'status' => false,
                 'message' => 'Could not create token.',
@@ -41,12 +43,6 @@ class LoginController extends Controller
 
     protected function createNewToken($token)
     {
-        if(!isset(MoneyPartnerOption()->payout_api) || MoneyPartnerOption()->payout_api !=1)
-            return response()->json([
-                'status' => false,
-                'message' => 'You have not Provide this Service.',
-            ], 500);
-
         $user['name'] = auth()->user()->full_name;
         $user['email'] = auth()->user()->email;
 
@@ -54,9 +50,36 @@ class LoginController extends Controller
             'status' => true,
             'access_token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth('api')->factory()->getTTL() * 60,
-            'user' => $user
+            // 'expires_in' => auth('api')->factory()->getTTL() * 60,
+            // 'user' => $user
         ]);
     }
 
+
+    public function webLoginFunction(ValidationLoginRequest $request)
+    {
+        try {
+            $token = uniqCode(100);
+            $credentials = $request->only('email', 'password');
+
+            if (Auth::attempt($credentials)) {
+
+                if (Auth::user()->role == 'retailer') {
+                    $outlet = Outlet::find(Auth::user()->outlet_id);
+                    if (empty($outlet->account_status)) {
+                        Auth::logout();
+                        return response(['status' => false, 'msg' => 'Account is Inactive, Please Contact to support team.']);
+                    }
+                }
+
+                $user = User::where('_id', Auth::user()->_id)->first();
+                $user->web_login_token = $token;
+                $user->save();
+                return response(['status' => true, 'token' => $token, 'msg' => 'Token Generated']);
+            }
+            return response(['status' => false, 'msg' => 'Invalid credentials!']);
+        } catch (Exception $e) {
+            return response(['status' => false, 'msg' => $e->getMessage()]);
+        }
+    }
 }
